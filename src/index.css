@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --- Custom Core Animations & Layer Elements --- */
+@layer base {
+  html {
+    scroll-behavior: initial;
+  }
+  body {
+    @apply bg-black text-white font-body overflow-x-hidden antialiased;
+  }
+}
+
+/* --- Glowing Orbs Background --- */
+.glow-orb {
+  @apply absolute rounded-full blur-[140px] z-[-1] opacity-25 pointer-events-none;
+}
+
+/* --- UGC Video Card Overlay Shadows --- */
+.card-video-mockup::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.1) 40%, rgba(0,0,0,0.85) 100%);
+  z-index: 1;
+}
+
+/* --- Timeline Connector Dot --- */
+.timeline-dot-scrolled .dot-inner {
+  @apply bg-neon-green shadow-neon-glow-strong;
+}
+
+/* --- SVG Map High Density Pattern grid --- */
+.map-dot-pattern {
+  fill: url(#dot-grid);
+}
+
+/* --- Concentric Pulsar Pins --- */
+@keyframes pin-pulsate {
+  0% {
+    width: 0.5rem;
+    height: 0.5rem;
+    opacity: 1;
+  }
+  100% {
+    width: 2.25rem;
+    height: 2.25rem;
+    opacity: 0;
+  }
+}
+
+.pin-pulsar-effect {
+  animation: pin-pulsate 2.2s infinite;
+}
+
+/* --- Liquid Metal Chrome Gradient Wave --- */
+.chrome-wave-svg {
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+}
+
+@keyframes wave-drift {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-5%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.animate-wave-drift {
+  animation: wave-drift 12s ease-in-out infinite;
+}
+
+/* --- Simulated Audio Waves --- */
+@keyframes sound-bounce {
+  0% { transform: scaleY(0.4); }
+  100% { transform: scaleY(1.5); }
+}
+
+.audio-bar-animate {
+  animation: sound-bounce 0.6s infinite alternate;
+}
+.audio-bar-animate:nth-child(2) { animation-delay: 0.15s; }
+.audio-bar-animate:nth-child(3) { animation-delay: 0.3s; }
+.audio-bar-animate:nth-child(4) { animation-delay: 0.45s; }
