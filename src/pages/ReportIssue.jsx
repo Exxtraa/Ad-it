@@ -29,7 +29,7 @@ function SendIcon() {
   );
 }
 
-export default function ReportIssue() {
+export default function ReportIssue({ theme, colors }) {
   const [selectedIssue, setSelectedIssue] = useState(ISSUE_OPTIONS[0]);
   const [description, setDescription] = useState("");
   const [sent, setSent] = useState(false);
@@ -46,19 +46,22 @@ export default function ReportIssue() {
     <div
       style={{
         minHeight: "100%",
-        background: "#0a0a0a",
-        color: "#e2e8f0",
+        background: colors.bg,
+        color: colors.text,
         padding: "26px 28px 28px",
         fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-        
+        transition: "background 0.2s ease, color 0.2s ease",
       }}
     >
       <style>{`
         * { box-sizing: border-box; }
         .field:focus {
           outline: none;
-          border-color: rgba(167,139,250,0.35) !important;
-          box-shadow: 0 0 0 3px rgba(167,139,250,0.08);
+          border-color: ${colors.purpleBorder} !important;
+          box-shadow: 0 0 0 3px ${colors.purpleSoft};
+        }
+        .field::placeholder {
+          color: ${colors.textFaint};
         }
         .send-btn:hover {
           opacity: 0.92;
@@ -72,7 +75,7 @@ export default function ReportIssue() {
             style={{
               fontSize: 20,
               fontWeight: 800,
-              color: "#fff",
+              color: colors.text,
               letterSpacing: "-0.025em",
               marginBottom: 8,
             }}
@@ -82,7 +85,7 @@ export default function ReportIssue() {
           <p
             style={{
               fontSize: 13,
-              color: "rgba(255,255,255,0.38)",
+              color: colors.textMuted,
               lineHeight: 1.65,
               maxWidth: 640,
             }}
@@ -107,30 +110,30 @@ export default function ReportIssue() {
           >
             <div
               style={{
-                background: "rgba(255,255,255,0.035)",
-                border: "1px solid rgba(255,255,255,0.06)",
+                background: colors.inputBg,
+                border: `1px solid ${colors.border}`,
                 borderRadius: 12,
                 padding: "12px 13px",
               }}
             >
-              <div style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", marginBottom: 5 }}>
+              <div style={{ fontSize: 11, color: colors.textFaint, marginBottom: 5 }}>
                 Subscription tier
               </div>
-              <div style={{ fontSize: 13.5, color: "#fff", fontWeight: 700 }}>Pro</div>
+              <div style={{ fontSize: 13.5, color: colors.text, fontWeight: 700 }}>Pro</div>
             </div>
 
             <div
               style={{
-                background: "rgba(255,255,255,0.035)",
-                border: "1px solid rgba(255,255,255,0.06)",
+                background: colors.inputBg,
+                border: `1px solid ${colors.border}`,
                 borderRadius: 12,
                 padding: "12px 13px",
               }}
             >
-              <div style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", marginBottom: 5 }}>
+              <div style={{ fontSize: 11, color: colors.textFaint, marginBottom: 5 }}>
                 Renewal date
               </div>
-              <div style={{ fontSize: 13.5, color: "#fff", fontWeight: 700 }}>28 Jun 2026</div>
+              <div style={{ fontSize: 13.5, color: colors.text, fontWeight: 700 }}>28 Jun 2026</div>
             </div>
           </div>
         </div>
@@ -138,8 +141,8 @@ export default function ReportIssue() {
         <form
           onSubmit={handleSubmit}
           style={{
-            background: "rgba(255,255,255,0.022)",
-            border: "1px solid rgba(255,255,255,0.065)",
+            background: colors.softPanel,
+            border: `1px solid ${colors.cardBorder}`,
             borderRadius: 18,
             padding: "18px",
           }}
@@ -151,7 +154,7 @@ export default function ReportIssue() {
                 display: "block",
                 fontSize: 12,
                 fontWeight: 600,
-                color: "rgba(255,255,255,0.7)",
+                color: colors.textSoft,
                 marginBottom: 8,
               }}
             >
@@ -166,14 +169,21 @@ export default function ReportIssue() {
                 width: "100%",
                 padding: "12px 13px",
                 borderRadius: 12,
-                border: "1px solid rgba(255,255,255,0.08)",
-                background: "rgba(255,255,255,0.03)",
-                color: "#fff",
+                border: `1px solid ${colors.border}`,
+                background: colors.inputBg,
+                color: colors.text,
                 fontSize: 13,
               }}
             >
               {ISSUE_OPTIONS.map((option) => (
-                <option key={option} value={option} style={{ background: "#111", color: "#fff" }}>
+                <option
+                  key={option}
+                  value={option}
+                  style={{
+                    background: theme === "light" ? "#ffffff" : "#111111",
+                    color: theme === "light" ? "#111111" : "#ffffff",
+                  }}
+                >
                   {option}
                 </option>
               ))}
@@ -187,7 +197,7 @@ export default function ReportIssue() {
                 display: "block",
                 fontSize: 12,
                 fontWeight: 600,
-                color: "rgba(255,255,255,0.7)",
+                color: colors.textSoft,
                 marginBottom: 8,
               }}
             >
@@ -205,9 +215,9 @@ export default function ReportIssue() {
                 resize: "vertical",
                 padding: "13px 14px",
                 borderRadius: 12,
-                border: "1px solid rgba(255,255,255,0.08)",
-                background: "rgba(255,255,255,0.03)",
-                color: "#fff",
+                border: `1px solid ${colors.border}`,
+                background: colors.inputBg,
+                color: colors.text,
                 fontSize: 13,
                 lineHeight: 1.6,
               }}
@@ -215,7 +225,7 @@ export default function ReportIssue() {
           </div>
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-            <div style={{ fontSize: 11.5, color: sent ? "#86efac" : "rgba(255,255,255,0.28)" }}>
+            <div style={{ fontSize: 11.5, color: sent ? colors.greenLine : colors.textFaint }}>
               {sent ? "Issue sent successfully." : "Your report helps improve the platform."}
             </div>
 

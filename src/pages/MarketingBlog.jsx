@@ -9,7 +9,7 @@ const BLOGS = [
     body: [
       "Short-form UGC ads work because they feel like platform content first and advertising second. That lowers resistance and increases watch time in the first three seconds.",
       "The strongest UGC creatives usually open with a direct problem statement, a fast visual hook, and a product payoff early in the script. You do not need cinematic production to make them effective.",
-      "For most DTC brands, the winning formula is clarity over polish. Native tone, product-in-use shots, and believable voiceovers consistently beat overly branded creatives."
+      "For most DTC brands, the winning formula is clarity over polish. Native tone, product-in-use shots, and believable voiceovers consistently beat overly branded creatives.",
     ],
     author: "Ad it Editorial",
     readTime: "4 min read",
@@ -25,7 +25,7 @@ const BLOGS = [
     body: [
       "Start by extracting the core customer pain point, the primary product promise, and one proof element such as reviews or a measurable outcome. Those three inputs already create several ad directions.",
       "From there, rewrite the message into different angles: problem-first, routine-based, reaction-style, before-and-after, and founder-led. Each angle should still point back to the same product value.",
-      "The goal is not to make one perfect ad. The goal is to generate multiple believable creative variants quickly, test them, and scale the message that gets attention and clicks."
+      "The goal is not to make one perfect ad. The goal is to generate multiple believable creative variants quickly, test them, and scale the message that gets attention and clicks.",
     ],
     author: "Ad it Editorial",
     readTime: "6 min read",
@@ -69,7 +69,7 @@ function UpvoteIcon() {
   );
 }
 
-export default function MarketingBlog() {
+export default function MarketingBlog({ theme, colors }) {
   const [selectedBlog, setSelectedBlog] = useState(null);
   const [votes, setVotes] = useState(() =>
     BLOGS.reduce((acc, blog) => {
@@ -92,9 +92,10 @@ export default function MarketingBlog() {
         minHeight: "100%",
         display: "flex",
         flexDirection: "column",
-        background: "#0a0a0a",
-        color: "#e2e8f0",
+        background: colors.bg,
+        color: colors.text,
         fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+        transition: "background 0.2s ease, color 0.2s ease",
       }}
     >
       <style>{`
@@ -104,11 +105,11 @@ export default function MarketingBlog() {
           outline-offset: 2px;
         }
         .blog-card:hover {
-          background: rgba(255,255,255,0.04) !important;
-          border-color: rgba(255,255,255,0.12) !important;
+          background: ${colors.hover} !important;
+          border-color: ${colors.cardBorder} !important;
         }
         ::-webkit-scrollbar { width: 4px; height: 4px; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb { background: ${colors.border}; border-radius: 999px; }
       `}</style>
 
       <header
@@ -117,14 +118,14 @@ export default function MarketingBlog() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "14px 24px",
-          borderBottom: "1px solid rgba(255,255,255,0.055)",
+          borderBottom: `1px solid ${colors.border}`,
           flexShrink: 0,
+          background: colors.bg,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          
           <div>
-            <h1 style={{ fontSize: 19, fontWeight: 700, color: "#fff", letterSpacing: "-0.01em" }}>
+            <h1 style={{ fontSize: 19, fontWeight: 700, color: colors.text, letterSpacing: "-0.01em" }}>
               Marketing Blogs
             </h1>
           </div>
@@ -144,8 +145,8 @@ export default function MarketingBlog() {
                   textAlign: "left",
                   padding: "18px 18px",
                   borderRadius: 14,
-                  border: "1px solid rgba(255,255,255,0.07)",
-                  background: "rgba(255,255,255,0.025)",
+                  border: `1px solid ${colors.cardBorder}`,
+                  background: colors.softPanel,
                   cursor: "pointer",
                   transition: "all 0.16s",
                 }}
@@ -157,15 +158,15 @@ export default function MarketingBlog() {
                         style={{
                           padding: "3px 8px",
                           borderRadius: 999,
-                          background: "rgba(167,139,250,0.1)",
-                          color: "#c4b5fd",
+                          background: colors.purpleSoft,
+                          color: colors.purpleText,
                           fontSize: 10.5,
                           fontWeight: 600,
                         }}
                       >
                         {blog.category}
                       </span>
-                      <span style={{ fontSize: 11.5, color: "rgba(255,255,255,0.28)" }}>{blog.date}</span>
+                      <span style={{ fontSize: 11.5, color: colors.textFaint }}>{blog.date}</span>
                     </div>
 
                     <h2
@@ -173,7 +174,7 @@ export default function MarketingBlog() {
                         fontSize: 17,
                         lineHeight: 1.35,
                         fontWeight: 700,
-                        color: "#fff",
+                        color: colors.text,
                         letterSpacing: "-0.02em",
                         marginBottom: 8,
                       }}
@@ -185,7 +186,7 @@ export default function MarketingBlog() {
                       style={{
                         fontSize: 13,
                         lineHeight: 1.65,
-                        color: "rgba(255,255,255,0.42)",
+                        color: colors.textMuted,
                         margin: 0,
                         maxWidth: 680,
                       }}
@@ -200,7 +201,7 @@ export default function MarketingBlog() {
                         gap: 10,
                         marginTop: 12,
                         fontSize: 11.5,
-                        color: "rgba(255,255,255,0.3)",
+                        color: colors.textFaint,
                         flexWrap: "wrap",
                       }}
                     >
@@ -215,12 +216,12 @@ export default function MarketingBlog() {
                       width: 30,
                       height: 30,
                       borderRadius: 10,
-                      background: "rgba(255,255,255,0.04)",
-                      border: "1px solid rgba(255,255,255,0.08)",
+                      background: colors.inputBg,
+                      border: `1px solid ${colors.border}`,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      color: "rgba(255,255,255,0.25)",
+                      color: colors.textFaint,
                       flexShrink: 0,
                     }}
                   >
@@ -241,9 +242,9 @@ export default function MarketingBlog() {
                 marginBottom: 18,
                 padding: "7px 11px",
                 borderRadius: 9,
-                border: "1px solid rgba(255,255,255,0.08)",
-                background: "rgba(255,255,255,0.03)",
-                color: "rgba(255,255,255,0.55)",
+                border: `1px solid ${colors.border}`,
+                background: colors.inputBg,
+                color: colors.textSoft,
                 cursor: "pointer",
                 fontSize: 12.5,
                 fontWeight: 500,
@@ -255,8 +256,8 @@ export default function MarketingBlog() {
 
             <article
               style={{
-                background: "rgba(255,255,255,0.02)",
-                border: "1px solid rgba(255,255,255,0.07)",
+                background: colors.softPanel,
+                border: `1px solid ${colors.cardBorder}`,
                 borderRadius: 16,
                 padding: "24px 24px 20px",
               }}
@@ -267,8 +268,8 @@ export default function MarketingBlog() {
                     display: "inline-flex",
                     padding: "4px 9px",
                     borderRadius: 999,
-                    background: "rgba(167,139,250,0.1)",
-                    color: "#c4b5fd",
+                    background: colors.purpleSoft,
+                    color: colors.purpleText,
                     fontSize: 11,
                     fontWeight: 600,
                     marginBottom: 12,
@@ -282,7 +283,7 @@ export default function MarketingBlog() {
                     fontSize: 28,
                     lineHeight: 1.12,
                     fontWeight: 800,
-                    color: "#fff",
+                    color: colors.text,
                     letterSpacing: "-0.035em",
                     marginBottom: 10,
                   }}
@@ -297,7 +298,7 @@ export default function MarketingBlog() {
                     gap: 10,
                     flexWrap: "wrap",
                     fontSize: 12,
-                    color: "rgba(255,255,255,0.34)",
+                    color: colors.textMuted,
                   }}
                 >
                   <span>{selectedBlog.author}</span>
@@ -316,7 +317,7 @@ export default function MarketingBlog() {
                       margin: 0,
                       fontSize: 14,
                       lineHeight: 1.85,
-                      color: "rgba(255,255,255,0.72)",
+                      color: colors.textSoft,
                       maxWidth: 680,
                     }}
                   >
@@ -329,7 +330,7 @@ export default function MarketingBlog() {
                 style={{
                   marginTop: 24,
                   paddingTop: 18,
-                  borderTop: "1px solid rgba(255,255,255,0.06)",
+                  borderTop: `1px solid ${colors.border}`,
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
@@ -337,7 +338,7 @@ export default function MarketingBlog() {
                   gap: 12,
                 }}
               >
-                <span style={{ fontSize: 12, color: "rgba(255,255,255,0.28)" }}>
+                <span style={{ fontSize: 12, color: colors.textFaint }}>
                   Thanks for reading
                 </span>
 
@@ -349,9 +350,9 @@ export default function MarketingBlog() {
                     gap: 7,
                     padding: "8px 12px",
                     borderRadius: 999,
-                    border: `1px solid ${voted[selectedBlog.id] ? "rgba(167,139,250,0.24)" : "rgba(255,255,255,0.08)"}`,
-                    background: voted[selectedBlog.id] ? "rgba(167,139,250,0.1)" : "rgba(255,255,255,0.03)",
-                    color: voted[selectedBlog.id] ? "#c4b5fd" : "rgba(255,255,255,0.58)",
+                    border: `1px solid ${voted[selectedBlog.id] ? colors.purpleBorder : colors.border}`,
+                    background: voted[selectedBlog.id] ? colors.purpleSoft : colors.inputBg,
+                    color: voted[selectedBlog.id] ? colors.purpleText : colors.textSoft,
                     cursor: voted[selectedBlog.id] ? "default" : "pointer",
                     fontSize: 12,
                     fontWeight: 600,

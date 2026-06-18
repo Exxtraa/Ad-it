@@ -10,7 +10,12 @@ const PLANS = [
     price: "$5",
     period: "one time",
     description: "For individuals testing the waters.",
-    features: ["3 UGC Videos", "Product URL Import", "AI Script Generation", "HD Export"],
+    features: [
+      "3 UGC Videos",
+      "Product URL Import",
+      "AI Script Generation",
+      "HD Export",
+    ],
   },
   {
     id: "pro",
@@ -18,7 +23,13 @@ const PLANS = [
     price: "$29",
     period: "per month",
     description: "For scaling creators and small teams.",
-    features: ["50 UGC Videos/Month", "AI Captions", "AI Hashtags", "Social Publishing", "Analytics Dashboard"],
+    features: [
+      "50 UGC Videos/Month",
+      "AI Captions",
+      "AI Hashtags",
+      "Social Publishing",
+      "Analytics Dashboard",
+    ],
     popular: true,
   },
   {
@@ -27,25 +38,55 @@ const PLANS = [
     price: "$99",
     period: "per month",
     description: "For agencies and unlimited growth.",
-    features: ["Unlimited UGC Videos", "Unlimited AI Images", "Auto Publishing", "Post Scheduling", "Automation Workflows", "Priority Support", "API Access"],
+    features: [
+      "Unlimited UGC Videos",
+      "Unlimited AI Images",
+      "Auto Publishing",
+      "Post Scheduling",
+      "Automation Workflows",
+      "Priority Support",
+      "API Access",
+    ],
   },
 ];
 
 function SunIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <circle cx="12" cy="12" r="5" />
-      <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
-      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-      <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
-      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+      <line x1="12" y1="1" x2="12" y2="3" />
+      <line x1="12" y1="21" x2="12" y2="23" />
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+      <line x1="1" y1="12" x2="3" y2="12" />
+      <line x1="21" y1="12" x2="23" y2="12" />
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
     </svg>
   );
 }
 
 function MoonIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
     </svg>
   );
@@ -53,7 +94,16 @@ function MoonIcon() {
 
 function LogOutIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
       <polyline points="16 17 21 12 16 7" />
       <line x1="21" y1="12" x2="9" y2="12" />
@@ -63,7 +113,16 @@ function LogOutIcon() {
 
 function CheckIcon() {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <polyline points="20 6 9 17 4 12" />
     </svg>
   );
@@ -71,7 +130,7 @@ function CheckIcon() {
 
 export default function Settings() {
   const { user } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [showPlans, setShowPlans] = useState(false);
   const [subscription, setSubscription] = useState(null);
   const [loadingSub, setLoadingSub] = useState(true);
@@ -110,9 +169,7 @@ export default function Settings() {
     "User";
   const userEmail = user?.email || "";
   const userAvatar =
-    user?.user_metadata?.avatar_url ||
-    user?.user_metadata?.picture ||
-    null;
+    user?.user_metadata?.avatar_url || user?.user_metadata?.picture || null;
   const userInitial = userName?.[0]?.toUpperCase() || "U";
 
   // Derive plan from subscription row
@@ -132,12 +189,12 @@ export default function Settings() {
         year: "numeric",
       })
     : subscription?.renews_at
-    ? new Date(subscription.renews_at).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-    : "28 Jul 2026";
+      ? new Date(subscription.renews_at).toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })
+      : "28 Jul 2026";
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
@@ -177,15 +234,20 @@ export default function Settings() {
       }}
     >
       <style>{`
-        * { box-sizing: border-box; }
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.18); border-radius: 999px; }
-        .s-action-btn:hover { background: rgba(167,139,250,0.08) !important; color: #a78bfa !important; border-color: rgba(167,139,250,0.2) !important; }
-        .s-signout-btn:hover { background: rgba(239,68,68,0.1) !important; border-color: rgba(239,68,68,0.22) !important; color: #fca5a5 !important; }
-        .s-plan-card:hover { border-color: rgba(167,139,250,0.28) !important; }
-        .s-toggle-pill:hover { opacity: 0.85; }
-        .s-upgrade-btn:hover { opacity: 0.88; transform: translateY(-1px); }
-      `}</style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    transition: background 0.15s ease, background-color 0.15s ease,
+                border-color 0.15s ease, color 0.15s ease,
+                box-shadow 0.15s ease !important;
+  }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.18); border-radius: 999px; }
+  .s-action-btn:hover { background: rgba(167,139,250,0.08) !important; color: #a78bfa !important; border-color: rgba(167,139,250,0.2) !important; }
+  .s-signout-btn:hover { background: rgba(239,68,68,0.1) !important; border-color: rgba(239,68,68,0.22) !important; color: #fca5a5 !important; }
+  .s-plan-card:hover { border-color: rgba(167,139,250,0.28) !important; }
+  .s-toggle-pill:hover { opacity: 0.85; }
+  .s-upgrade-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+`}</style>
 
       {/* HEADER */}
       <header
@@ -214,7 +276,7 @@ export default function Settings() {
         {/* DAY / NIGHT TOGGLE in top right */}
         <div
           className="s-toggle-pill"
-          onClick={toggleTheme}
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -273,10 +335,18 @@ export default function Settings() {
         }}
       >
         <div style={{ maxWidth: 720 }}>
-
           {/* ─── ACCOUNT SECTION ─── */}
           <section style={{ marginBottom: 26 }}>
-            <p style={{ fontSize: 10.5, fontWeight: 700, color: C.sectionLabel, letterSpacing: 1.3, textTransform: "uppercase", marginBottom: 11 }}>
+            <p
+              style={{
+                fontSize: 10.5,
+                fontWeight: 700,
+                color: C.sectionLabel,
+                letterSpacing: 1.3,
+                textTransform: "uppercase",
+                marginBottom: 11,
+              }}
+            >
               Account
             </p>
 
@@ -333,8 +403,16 @@ export default function Settings() {
                 )}
 
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14.5, fontWeight: 700, color: C.text }}>{userName}</div>
-                  <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>{userEmail}</div>
+                  <div
+                    style={{ fontSize: 14.5, fontWeight: 700, color: C.text }}
+                  >
+                    {userName}
+                  </div>
+                  <div
+                    style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}
+                  >
+                    {userEmail}
+                  </div>
                 </div>
 
                 <button
@@ -358,8 +436,19 @@ export default function Settings() {
 
               {/* Fields */}
               {[
-                { label: "Full Name", value: userName, action: "Change full name" },
-                { label: "Username", value: user?.user_metadata?.user_name || user?.email?.split("@")[0] || "user", action: "Change username" },
+                {
+                  label: "Full Name",
+                  value: userName,
+                  action: "Change full name",
+                },
+                {
+                  label: "Username",
+                  value:
+                    user?.user_metadata?.user_name ||
+                    user?.email?.split("@")[0] ||
+                    "user",
+                  action: "Change username",
+                },
                 { label: "Email", value: userEmail, action: null },
               ].map((row, i) => (
                 <div
@@ -374,8 +463,21 @@ export default function Settings() {
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: 11, color: C.textFaint, marginBottom: 3, fontWeight: 500 }}>{row.label}</div>
-                    <div style={{ fontSize: 13.5, color: C.text, fontWeight: 500 }}>{row.value}</div>
+                    <div
+                      style={{
+                        fontSize: 11,
+                        color: C.textFaint,
+                        marginBottom: 3,
+                        fontWeight: 500,
+                      }}
+                    >
+                      {row.label}
+                    </div>
+                    <div
+                      style={{ fontSize: 13.5, color: C.text, fontWeight: 500 }}
+                    >
+                      {row.value}
+                    </div>
                   </div>
                   {row.action && (
                     <button
@@ -404,7 +506,16 @@ export default function Settings() {
 
           {/* ─── SUBSCRIPTION SECTION ─── */}
           <section style={{ marginBottom: 26 }}>
-            <p style={{ fontSize: 10.5, fontWeight: 700, color: C.sectionLabel, letterSpacing: 1.3, textTransform: "uppercase", marginBottom: 11 }}>
+            <p
+              style={{
+                fontSize: 10.5,
+                fontWeight: 700,
+                color: C.sectionLabel,
+                letterSpacing: 1.3,
+                textTransform: "uppercase",
+                marginBottom: 11,
+              }}
+            >
               Your Subscription
             </p>
 
@@ -425,7 +536,9 @@ export default function Settings() {
                     width: 120,
                     height: 14,
                     borderRadius: 8,
-                    background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.07)",
+                    background: isDark
+                      ? "rgba(255,255,255,0.06)"
+                      : "rgba(0,0,0,0.07)",
                   }}
                 />
               </div>
@@ -453,11 +566,30 @@ export default function Settings() {
                     }}
                   >
                     <div>
-                      <div style={{ fontSize: 11.5, color: C.textMuted, marginBottom: 5 }}>
+                      <div
+                        style={{
+                          fontSize: 11.5,
+                          color: C.textMuted,
+                          marginBottom: 5,
+                        }}
+                      >
                         Thanks for subscribing to Ad it
                       </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 4 }}>
-                        <span style={{ fontSize: 17, fontWeight: 800, color: C.text }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 9,
+                          marginBottom: 4,
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: 17,
+                            fontWeight: 800,
+                            color: C.text,
+                          }}
+                        >
                           {currentPlanData.name} Plan
                         </span>
                         <span
@@ -471,11 +603,16 @@ export default function Settings() {
                             fontWeight: 700,
                           }}
                         >
-                          {subscription?.status === "active" || !subscription ? "ACTIVE" : (subscription?.status || "ACTIVE").toUpperCase()}
+                          {subscription?.status === "active" || !subscription
+                            ? "ACTIVE"
+                            : (subscription?.status || "ACTIVE").toUpperCase()}
                         </span>
                       </div>
                       <div style={{ fontSize: 12, color: C.textMuted }}>
-                        Renews on {renewalDate} · {currentPlanData.price}/{currentPlanData.period === "one time" ? "one time" : "mo"}
+                        Renews on {renewalDate} · {currentPlanData.price}/
+                        {currentPlanData.period === "one time"
+                          ? "one time"
+                          : "mo"}
                       </div>
                     </div>
 
@@ -591,26 +728,78 @@ export default function Settings() {
                               fontWeight: 700,
                             }}
                           >
-                            {isCurrent ? "CURRENT" : plan.popular ? "POPULAR" : ""}
+                            {isCurrent
+                              ? "CURRENT"
+                              : plan.popular
+                                ? "POPULAR"
+                                : ""}
                           </span>
 
-                          <div style={{ fontSize: 14.5, fontWeight: 800, color: C.text, marginBottom: 3 }}>
+                          <div
+                            style={{
+                              fontSize: 14.5,
+                              fontWeight: 800,
+                              color: C.text,
+                              marginBottom: 3,
+                            }}
+                          >
                             {plan.name}
                           </div>
-                          <div style={{ fontSize: 22, fontWeight: 900, color: C.text, letterSpacing: "-0.03em", marginBottom: 2 }}>
+                          <div
+                            style={{
+                              fontSize: 22,
+                              fontWeight: 900,
+                              color: C.text,
+                              letterSpacing: "-0.03em",
+                              marginBottom: 2,
+                            }}
+                          >
                             {plan.price}
-                            <span style={{ fontSize: 11.5, fontWeight: 400, color: C.textMuted, marginLeft: 3 }}>
+                            <span
+                              style={{
+                                fontSize: 11.5,
+                                fontWeight: 400,
+                                color: C.textMuted,
+                                marginLeft: 3,
+                              }}
+                            >
                               {plan.period}
                             </span>
                           </div>
-                          <div style={{ fontSize: 11.5, color: C.textMuted, marginBottom: 12 }}>
+                          <div
+                            style={{
+                              fontSize: 11.5,
+                              color: C.textMuted,
+                              marginBottom: 12,
+                            }}
+                          >
                             {plan.description}
                           </div>
 
-                          <div style={{ display: "flex", flexDirection: "column", gap: 7, marginBottom: 14 }}>
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: 7,
+                              marginBottom: 14,
+                            }}
+                          >
                             {plan.features.map((f, i) => (
-                              <div key={i} style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 11.5, color: C.textMuted }}>
-                                <span style={{ color: "#a78bfa", flexShrink: 0 }}><CheckIcon /></span>
+                              <div
+                                key={i}
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 7,
+                                  fontSize: 11.5,
+                                  color: C.textMuted,
+                                }}
+                              >
+                                <span
+                                  style={{ color: "#a78bfa", flexShrink: 0 }}
+                                >
+                                  <CheckIcon />
+                                </span>
                                 {f}
                               </div>
                             ))}
@@ -621,8 +810,12 @@ export default function Settings() {
                               width: "100%",
                               padding: "9px",
                               borderRadius: 10,
-                              border: isCurrent ? "1px solid rgba(167,139,250,0.25)" : "none",
-                              background: isCurrent ? "transparent" : "linear-gradient(135deg,#a78bfa,#7c3aed)",
+                              border: isCurrent
+                                ? "1px solid rgba(167,139,250,0.25)"
+                                : "none",
+                              background: isCurrent
+                                ? "transparent"
+                                : "linear-gradient(135deg,#a78bfa,#7c3aed)",
                               color: isCurrent ? "#c4b5fd" : "#fff",
                               fontSize: 12,
                               fontWeight: 700,
@@ -630,7 +823,9 @@ export default function Settings() {
                               opacity: isCurrent ? 0.65 : 1,
                             }}
                           >
-                            {isCurrent ? "Current plan" : `Upgrade to ${plan.name}`}
+                            {isCurrent
+                              ? "Current plan"
+                              : `Upgrade to ${plan.name}`}
                           </button>
                         </div>
                       );
@@ -643,7 +838,16 @@ export default function Settings() {
 
           {/* ─── SIGN OUT ─── */}
           <section>
-            <p style={{ fontSize: 10.5, fontWeight: 700, color: C.sectionLabel, letterSpacing: 1.3, textTransform: "uppercase", marginBottom: 11 }}>
+            <p
+              style={{
+                fontSize: 10.5,
+                fontWeight: 700,
+                color: C.sectionLabel,
+                letterSpacing: 1.3,
+                textTransform: "uppercase",
+                marginBottom: 11,
+              }}
+            >
               Account Actions
             </p>
 
@@ -662,7 +866,16 @@ export default function Settings() {
               }}
             >
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: C.text, marginBottom: 3 }}>Sign out</div>
+                <div
+                  style={{
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                    color: C.text,
+                    marginBottom: 3,
+                  }}
+                >
+                  Sign out
+                </div>
                 <div style={{ fontSize: 12, color: C.textMuted }}>
                   You will be returned to the landing page.
                 </div>
@@ -691,7 +904,6 @@ export default function Settings() {
               </button>
             </div>
           </section>
-
         </div>
       </div>
     </div>

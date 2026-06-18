@@ -89,7 +89,7 @@ function Spinner({ size = 20 }) {
             width: size * 0.08,
             height: size * 0.28,
             borderRadius: 999,
-            background: "rgba(255,255,255,0.85)",
+            background: "rgba(167,139,250,0.85)",
             transformOrigin: `50% ${size * 0.5}px`,
             transform: `rotate(${i * 30}deg) translateX(-50%) translateY(-${size * 0.5}px)`,
             animation: `ios-spin-fade 1.2s linear ${-(bars - i) * (1.2 / bars)}s infinite`,
@@ -103,15 +103,15 @@ function Spinner({ size = 20 }) {
 }
 
 // ── Shimmer Skeleton ──
-function Skeleton({ w = "100%", h = 180, r = 10 }) {
+function Skeleton({ w = "100%", h = 180, r = 10, colors }) {
   return (
     <div
       style={{
         width: w,
         height: h,
         borderRadius: r,
-        background: "rgba(255,255,255,0.045)",
-        backgroundImage: "linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.04) 50%,rgba(255,255,255,0) 100%)",
+        background: colors.softPanel,
+        backgroundImage: `linear-gradient(90deg,transparent 0%,${colors.hover} 50%,transparent 100%)`,
         backgroundSize: "200% 100%",
         animation: "shimmer 1.6s ease-in-out infinite",
       }}
@@ -128,7 +128,7 @@ const LOADING_TEXTS = [
   "Almost there…",
 ];
 
-function FadeText({ model }) {
+function FadeText({ model, colors }) {
   const [idx, setIdx] = useState(0);
   const [visible, setVisible] = useState(true);
 
@@ -148,7 +148,7 @@ function FadeText({ model }) {
     <div
       style={{
         fontSize: 11.5,
-        color: "rgba(255,255,255,0.35)",
+        color: colors.textMuted,
         textAlign: "center",
         transition: "opacity 0.4s",
         opacity: visible ? 1 : 0,
@@ -158,7 +158,7 @@ function FadeText({ model }) {
     >
       {LOADING_TEXTS[idx]}
       <br />
-      <span style={{ color: "#a78bfa", fontWeight: 600 }}>{model}</span> model · please wait
+      <span style={{ color: colors.purpleText, fontWeight: 600 }}>{model}</span> model · please wait
     </div>
   );
 }
@@ -170,7 +170,7 @@ const MODELS = [
   { id: "max", label: "Max", desc: "Best detail" },
 ];
 
-function ModelPicker({ value, onChange }) {
+function ModelPicker({ value, onChange, colors }) {
   const [open, setOpen] = useState(false);
   const ref = useRef();
 
@@ -192,9 +192,9 @@ function ModelPicker({ value, onChange }) {
           gap: 5,
           padding: "5px 9px",
           borderRadius: 7,
-          border: "1px solid rgba(255,255,255,0.1)",
-          background: "rgba(255,255,255,0.04)",
-          color: "rgba(255,255,255,0.7)",
+          border: `1px solid ${colors.border}`,
+          background: colors.softPanel,
+          color: colors.textSoft,
           cursor: "pointer",
           fontSize: 12,
           fontWeight: 500,
@@ -213,13 +213,13 @@ function ModelPicker({ value, onChange }) {
             position: "absolute",
             bottom: "calc(100% + 6px)",
             left: 0,
-            background: "#111",
-            border: "1px solid rgba(255,255,255,0.1)",
+            background: colors.panel,
+            border: `1px solid ${colors.border}`,
             borderRadius: 9,
             overflow: "hidden",
             minWidth: 150,
             zIndex: 100,
-            boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
+            boxShadow: "0 8px 32px rgba(0,0,0,0.22)",
           }}
         >
           {MODELS.map((m) => (
@@ -232,9 +232,9 @@ function ModelPicker({ value, onChange }) {
                 alignItems: "center",
                 gap: 9,
                 padding: "9px 12px",
-                background: value === m.id ? "rgba(167,139,250,0.08)" : "transparent",
+                background: value === m.id ? colors.purpleSoft : "transparent",
                 border: "none",
-                color: value === m.id ? "#c4b5fd" : "rgba(255,255,255,0.65)",
+                color: value === m.id ? colors.purpleText : colors.textMuted,
                 cursor: "pointer",
                 fontSize: 12.5,
                 fontWeight: value === m.id ? 600 : 400,
@@ -244,7 +244,7 @@ function ModelPicker({ value, onChange }) {
             >
               <span style={{ width: 7, height: 7, borderRadius: "50%", background: m.id === "fast" ? "#4ade80" : m.id === "pro" ? "#a78bfa" : "#f9a8d4" }} />
               <span style={{ flex: 1 }}>{m.label}</span>
-              <span style={{ fontSize: 11, color: "rgba(255,255,255,0.28)" }}>{m.desc}</span>
+              <span style={{ fontSize: 11, color: colors.textFaint }}>{m.desc}</span>
               {value === m.id && <CheckIcon />}
             </button>
           ))}
@@ -255,7 +255,7 @@ function ModelPicker({ value, onChange }) {
 }
 
 // ── Generated image card ──
-function GeneratedCard({ state, model, prompt, url, uploadedImg }) {
+function GeneratedCard({ state, model, prompt, url, uploadedImg, colors }) {
   const [copied, setCopied] = useState(false);
 
   const copyPrompt = () => {
@@ -267,8 +267,8 @@ function GeneratedCard({ state, model, prompt, url, uploadedImg }) {
   return (
     <div
       style={{
-        background: "rgba(255,255,255,0.02)",
-        border: "1px solid rgba(255,255,255,0.07)",
+        background: colors.softPanel,
+        border: `1px solid ${colors.cardBorder}`,
         borderRadius: 12,
         overflow: "hidden",
         display: "flex",
@@ -278,16 +278,16 @@ function GeneratedCard({ state, model, prompt, url, uploadedImg }) {
       <div
         style={{
           padding: "10px 12px",
-          borderBottom: "1px solid rgba(255,255,255,0.055)",
+          borderBottom: `1px solid ${colors.border}`,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           gap: 8,
         }}
       >
-        <span style={{ fontSize: 11.5, color: "rgba(255,255,255,0.45)", fontWeight: 500 }}>Generated image</span>
+        <span style={{ fontSize: 11.5, color: colors.textMuted, fontWeight: 500 }}>Generated image</span>
         <div style={{ display: "flex", gap: 6 }}>
-          <span style={{ padding: "2px 7px", borderRadius: 5, background: "rgba(167,139,250,0.1)", color: "#c4b5fd", fontSize: 10.5, fontWeight: 600 }}>
+          <span style={{ padding: "2px 7px", borderRadius: 5, background: colors.purpleSoft, color: colors.purpleText, fontSize: 10.5, fontWeight: 600 }}>
             {model.toUpperCase()}
           </span>
         </div>
@@ -296,12 +296,12 @@ function GeneratedCard({ state, model, prompt, url, uploadedImg }) {
       <div style={{ padding: 12, flex: 1, display: "flex", flexDirection: "column", gap: 10 }}>
         {state === "loading" ? (
           <>
-            <Skeleton h={200} />
-            <Skeleton h={12} r={4} />
-            <Skeleton h={12} r={4} w="70%" />
+            <Skeleton h={200} colors={colors} />
+            <Skeleton h={12} r={4} colors={colors} />
+            <Skeleton h={12} r={4} w="70%" colors={colors} />
             <div style={{ marginTop: 4, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, padding: "8px 0" }}>
               <Spinner size={22} />
-              <FadeText model={model.charAt(0).toUpperCase() + model.slice(1)} />
+              <FadeText model={model.charAt(0).toUpperCase() + model.slice(1)} colors={colors} />
             </div>
           </>
         ) : state === "done" ? (
@@ -310,12 +310,12 @@ function GeneratedCard({ state, model, prompt, url, uploadedImg }) {
               style={{
                 borderRadius: 8,
                 overflow: "hidden",
-                background: "rgba(255,255,255,0.04)",
+                background: colors.inputBg,
                 aspectRatio: "4/3",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                border: "1px solid rgba(255,255,255,0.06)",
+                border: `1px solid ${colors.border}`,
               }}
             >
               <img
@@ -333,9 +333,9 @@ function GeneratedCard({ state, model, prompt, url, uploadedImg }) {
                   gap: 5,
                   padding: "5px 9px",
                   borderRadius: 6,
-                  border: "1px solid rgba(255,255,255,0.08)",
+                  border: `1px solid ${colors.border}`,
                   background: "transparent",
-                  color: "rgba(255,255,255,0.45)",
+                  color: colors.textMuted,
                   cursor: "pointer",
                   fontSize: 11.5,
                   transition: "all 0.12s",
@@ -351,9 +351,9 @@ function GeneratedCard({ state, model, prompt, url, uploadedImg }) {
                   gap: 5,
                   padding: "5px 9px",
                   borderRadius: 6,
-                  border: "1px solid rgba(255,255,255,0.08)",
-                  background: "rgba(167,139,250,0.08)",
-                  color: "#c4b5fd",
+                  border: `1px solid ${colors.purpleBorder}`,
+                  background: colors.purpleSoft,
+                  color: colors.purpleText,
                   cursor: "pointer",
                   fontSize: 11.5,
                   fontWeight: 600,
@@ -366,7 +366,7 @@ function GeneratedCard({ state, model, prompt, url, uploadedImg }) {
             </div>
           </>
         ) : (
-          <div style={{ height: 200, display: "flex", alignItems: "center", justifyContent: "center", color: "rgba(255,255,255,0.15)", fontSize: 12 }}>
+          <div style={{ height: 200, display: "flex", alignItems: "center", justifyContent: "center", color: colors.textFaint, fontSize: 12 }}>
             Output will appear here
           </div>
         )}
@@ -376,34 +376,34 @@ function GeneratedCard({ state, model, prompt, url, uploadedImg }) {
 }
 
 // ── Enhanced prompt card ──
-function EnhancedPromptCard({ state, enhanced, onEnhancedSend, model, onChange }) {
+function EnhancedPromptCard({ state, enhanced, onEnhancedSend, model, colors }) {
   return (
     <div
       style={{
-        background: "rgba(255,255,255,0.02)",
-        border: "1px solid rgba(255,255,255,0.07)",
+        background: colors.softPanel,
+        border: `1px solid ${colors.cardBorder}`,
         borderRadius: 12,
         overflow: "hidden",
       }}
     >
-      <div style={{ padding: "10px 12px", borderBottom: "1px solid rgba(255,255,255,0.055)", display: "flex", alignItems: "center", gap: 7 }}>
+      <div style={{ padding: "10px 12px", borderBottom: `1px solid ${colors.border}`, display: "flex", alignItems: "center", gap: 7 }}>
         <SparkleIcon />
-        <span style={{ fontSize: 11.5, color: "rgba(255,255,255,0.45)", fontWeight: 500 }}>AI enhanced prompt</span>
+        <span style={{ fontSize: 11.5, color: colors.textMuted, fontWeight: 500 }}>AI enhanced prompt</span>
       </div>
       <div style={{ padding: 12 }}>
         {state === "loading" ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <Skeleton h={12} r={4} />
-            <Skeleton h={12} r={4} />
-            <Skeleton h={12} r={4} w="60%" />
+            <Skeleton h={12} r={4} colors={colors} />
+            <Skeleton h={12} r={4} colors={colors} />
+            <Skeleton h={12} r={4} w="60%" colors={colors} />
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
               <Spinner size={16} />
-              <span style={{ fontSize: 11, color: "rgba(255,255,255,0.3)" }}>Enhancing your input…</span>
+              <span style={{ fontSize: 11, color: colors.textFaint }}>Enhancing your input…</span>
             </div>
           </div>
         ) : state === "done" ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <p style={{ fontSize: 12.5, color: "rgba(255,255,255,0.7)", lineHeight: 1.6, margin: 0 }}>{enhanced}</p>
+            <p style={{ fontSize: 12.5, color: colors.textSoft, lineHeight: 1.6, margin: 0 }}>{enhanced}</p>
             <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
               <button
                 onClick={() => onEnhancedSend(enhanced)}
@@ -427,7 +427,7 @@ function EnhancedPromptCard({ state, enhanced, onEnhancedSend, model, onChange }
             </div>
           </div>
         ) : (
-          <div style={{ height: 70, display: "flex", alignItems: "center", justifyContent: "center", color: "rgba(255,255,255,0.15)", fontSize: 12 }}>
+          <div style={{ height: 70, display: "flex", alignItems: "center", justifyContent: "center", color: colors.textFaint, fontSize: 12 }}>
             Enhanced prompt will appear here
           </div>
         )}
@@ -440,7 +440,7 @@ function EnhancedPromptCard({ state, enhanced, onEnhancedSend, model, onChange }
 // ── MODE VIEWS ──
 // ════════════════════════════════
 
-function PromptMode() {
+function PromptMode({ colors }) {
   const [prompt, setPrompt] = useState("");
   const [model, setModel] = useState("pro");
   const [submitted, setSubmitted] = useState(null);
@@ -463,40 +463,38 @@ function PromptMode() {
     <div style={{ display: "flex", flexDirection: "column", height: "100%", gap: 14 }}>
       {submitted ? (
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, flex: 1, minHeight: 0, overflow: "auto" }}>
-          {/* Left — prompt sent */}
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div
               style={{
-                background: "rgba(255,255,255,0.025)",
-                border: "1px solid rgba(255,255,255,0.07)",
+                background: colors.softPanel,
+                border: `1px solid ${colors.cardBorder}`,
                 borderRadius: 12,
                 padding: "12px 14px",
               }}
             >
-              <div style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", marginBottom: 6, fontWeight: 500, textTransform: "uppercase", letterSpacing: 0.8 }}>Your prompt</div>
-              <p style={{ fontSize: 13, color: "rgba(255,255,255,0.8)", lineHeight: 1.6, margin: 0 }}>{submitted.prompt}</p>
+              <div style={{ fontSize: 11, color: colors.textFaint, marginBottom: 6, fontWeight: 500, textTransform: "uppercase", letterSpacing: 0.8 }}>Your prompt</div>
+              <p style={{ fontSize: 13, color: colors.textSoft, lineHeight: 1.6, margin: 0 }}>{submitted.prompt}</p>
             </div>
 
             {genState === "loading" && (
-              <div style={{ display: "flex", alignItems: "center", gap: 9, padding: "10px 14px", background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 9, padding: "10px 14px", background: colors.softPanel, border: `1px solid ${colors.border}`, borderRadius: 12 }}>
                 <Spinner size={18} />
-                <span style={{ fontSize: 12, color: "rgba(255,255,255,0.35)" }}>Processing with {submitted.model} model…</span>
+                <span style={{ fontSize: 12, color: colors.textMuted }}>Processing with {submitted.model} model…</span>
               </div>
             )}
 
             {genState === "done" && (
               <div style={{ padding: "10px 14px", background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.15)", borderRadius: 12 }}>
-                <span style={{ fontSize: 12, color: "#4ade80", fontWeight: 500 }}>✓ Generation complete</span>
+                <span style={{ fontSize: 12, color: colors.greenLine, fontWeight: 500 }}>✓ Generation complete</span>
               </div>
             )}
           </div>
 
-          {/* Right — generated image */}
-          <GeneratedCard state={genState} model={submitted.model} prompt={submitted.prompt} />
+          <GeneratedCard state={genState} model={submitted.model} prompt={submitted.prompt} colors={colors} />
         </div>
       ) : (
         <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ textAlign: "center", color: "rgba(255,255,255,0.18)", fontSize: 13 }}>
+          <div style={{ textAlign: "center", color: colors.textFaint, fontSize: 13 }}>
             <SparkleIcon />
             <p style={{ marginTop: 10 }}>Describe your UGC ad and hit send</p>
           </div>
@@ -506,8 +504,8 @@ function PromptMode() {
       {/* Input row */}
       <div
         style={{
-          background: "rgba(255,255,255,0.03)",
-          border: "1px solid rgba(255,255,255,0.09)",
+          background: colors.inputBg,
+          border: `1px solid ${colors.border}`,
           borderRadius: 12,
           padding: "10px 12px",
           display: "flex",
@@ -528,7 +526,7 @@ function PromptMode() {
             background: "transparent",
             border: "none",
             outline: "none",
-            color: "#e2e8f0",
+            color: colors.text,
             fontSize: 13,
             resize: "none",
             fontFamily: "inherit",
@@ -537,7 +535,7 @@ function PromptMode() {
           }}
         />
         <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}>
-          <ModelPicker value={model} onChange={setModel} />
+          <ModelPicker value={model} onChange={setModel} colors={colors} />
           <button
             onClick={handleSend}
             disabled={!prompt.trim()}
@@ -546,8 +544,8 @@ function PromptMode() {
               height: 32,
               borderRadius: 8,
               border: "none",
-              background: prompt.trim() ? "linear-gradient(135deg,#a78bfa,#7c3aed)" : "rgba(255,255,255,0.06)",
-              color: prompt.trim() ? "#fff" : "rgba(255,255,255,0.25)",
+              background: prompt.trim() ? "linear-gradient(135deg,#a78bfa,#7c3aed)" : colors.softPanel,
+              color: prompt.trim() ? "#fff" : colors.textFaint,
               cursor: prompt.trim() ? "pointer" : "not-allowed",
               display: "flex",
               alignItems: "center",
@@ -564,7 +562,7 @@ function PromptMode() {
   );
 }
 
-function UrlMode() {
+function UrlMode({ colors }) {
   const [url, setUrl] = useState("");
   const [model, setModel] = useState("pro");
   const [stage, setStage] = useState("idle");
@@ -587,7 +585,7 @@ function UrlMode() {
     }, 2800);
   };
 
-  const handleGenerate = (prompt) => {
+  const handleGenerate = () => {
     setStage("generating");
     setGenState("loading");
     setTimeout(() => setGenState("done"), 4000);
@@ -601,9 +599,8 @@ function UrlMode() {
     <div style={{ display: "flex", flexDirection: "column", height: "100%", gap: 14 }}>
       {stage !== "idle" ? (
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, flex: 1, minHeight: 0, overflow: "auto" }}>
-          {/* Box 1 — URL */}
-          <div style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 12, padding: "12px 14px" }}>
-            <div style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", marginBottom: 7, fontWeight: 500, textTransform: "uppercase", letterSpacing: 0.8, display: "flex", alignItems: "center", gap: 5 }}>
+          <div style={{ background: colors.softPanel, border: `1px solid ${colors.cardBorder}`, borderRadius: 12, padding: "12px 14px" }}>
+            <div style={{ fontSize: 11, color: colors.textFaint, marginBottom: 7, fontWeight: 500, textTransform: "uppercase", letterSpacing: 0.8, display: "flex", alignItems: "center", gap: 5 }}>
               <LinkIcon /> URL
             </div>
             <div style={{ fontSize: 12, color: "#60a5fa", wordBreak: "break-all", lineHeight: 1.5 }}>{submittedUrl}</div>
@@ -612,37 +609,29 @@ function UrlMode() {
             </div>
           </div>
 
-          {/* Box 2 — Enhanced prompt */}
-          <EnhancedPromptCard
-            state={enhanceState}
-            enhanced={enhancedPrompt}
-            onEnhancedSend={handleGenerate}
-            model={model}
-          />
-
-          {/* Box 3 — Generated image */}
-          <GeneratedCard state={genState} model={model} prompt={enhancedPrompt} url={submittedUrl} />
+          <EnhancedPromptCard state={enhanceState} enhanced={enhancedPrompt} onEnhancedSend={handleGenerate} model={model} colors={colors} />
+          <GeneratedCard state={genState} model={model} prompt={enhancedPrompt} url={submittedUrl} colors={colors} />
         </div>
       ) : (
         <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ textAlign: "center", color: "rgba(255,255,255,0.18)", fontSize: 13 }}>
+          <div style={{ textAlign: "center", color: colors.textFaint, fontSize: 13 }}>
             <LinkIcon />
             <p style={{ marginTop: 10 }}>Paste a product or landing page URL to generate a UGC ad</p>
           </div>
         </div>
       )}
 
-      {/* Input */}
       <div
         style={{
-          background: "rgba(255,255,255,0.03)",
-          border: "1px solid rgba(255,255,255,0.09)",
+          background: colors.inputBg,
+          border: `1px solid ${colors.border}`,
           borderRadius: 12,
           padding: "10px 12px",
           display: "flex",
           alignItems: "center",
           gap: 8,
           flexShrink: 0,
+          color: colors.textMuted,
         }}
       >
         <LinkIcon />
@@ -656,28 +645,23 @@ function UrlMode() {
             background: "transparent",
             border: "none",
             outline: "none",
-            color: "#e2e8f0",
+            color: colors.text,
             fontSize: 13,
             fontFamily: "inherit",
             caretColor: "#a78bfa",
           }}
         />
         <div style={{ display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}>
-          <ModelPicker value={model} onChange={setModel} />
+          <ModelPicker value={model} onChange={setModel} colors={colors} />
           <button
             onClick={handleSend}
             disabled={!url.trim()}
             style={{
-              width: 32,
-              height: 32,
-              borderRadius: 8,
-              border: "none",
-              background: url.trim() ? "linear-gradient(135deg,#a78bfa,#7c3aed)" : "rgba(255,255,255,0.06)",
-              color: url.trim() ? "#fff" : "rgba(255,255,255,0.25)",
+              width: 32, height: 32, borderRadius: 8, border: "none",
+              background: url.trim() ? "linear-gradient(135deg,#a78bfa,#7c3aed)" : colors.softPanel,
+              color: url.trim() ? "#fff" : colors.textFaint,
               cursor: url.trim() ? "pointer" : "not-allowed",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
+              display: "flex", alignItems: "center", justifyContent: "center",
               transition: "all 0.15s",
             }}
           >
@@ -689,7 +673,7 @@ function UrlMode() {
   );
 }
 
-function ImageToUGCMode() {
+function ImageToUGCMode({ colors }) {
   const [uploadedImg, setUploadedImg] = useState(null);
   const [uploadedFile, setUploadedFile] = useState(null);
   const [model, setModel] = useState("pro");
@@ -721,8 +705,7 @@ function ImageToUGCMode() {
   const handleDrop = (e) => {
     e.preventDefault();
     setDragging(false);
-    const file = e.dataTransfer.files[0];
-    processFile(file);
+    processFile(e.dataTransfer.files[0]);
   };
 
   const handleGenerate = () => {
@@ -735,41 +718,32 @@ function ImageToUGCMode() {
     <div style={{ display: "flex", flexDirection: "column", height: "100%", gap: 14 }}>
       {stage !== "idle" ? (
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, flex: 1, minHeight: 0, overflow: "auto" }}>
-          {/* Box 1 — uploaded image */}
-          <div style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 12, overflow: "hidden" }}>
-            <div style={{ padding: "10px 12px", borderBottom: "1px solid rgba(255,255,255,0.055)", display: "flex", alignItems: "center", gap: 6 }}>
+          <div style={{ background: colors.softPanel, border: `1px solid ${colors.cardBorder}`, borderRadius: 12, overflow: "hidden" }}>
+            <div style={{ padding: "10px 12px", borderBottom: `1px solid ${colors.border}`, display: "flex", alignItems: "center", gap: 6 }}>
               <ImageIcon />
-              <span style={{ fontSize: 11.5, color: "rgba(255,255,255,0.4)", fontWeight: 500 }}>Source image</span>
+              <span style={{ fontSize: 11.5, color: colors.textMuted, fontWeight: 500 }}>Source image</span>
             </div>
             <div style={{ padding: 10 }}>
               <div style={{ borderRadius: 8, overflow: "hidden", aspectRatio: "4/3" }}>
                 <img src={uploadedImg} alt="uploaded" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
               </div>
               {uploadedFile && (
-                <div style={{ marginTop: 8, fontSize: 11, color: "rgba(255,255,255,0.3)" }}>{uploadedFile.name}</div>
+                <div style={{ marginTop: 8, fontSize: 11, color: colors.textFaint }}>{uploadedFile.name}</div>
               )}
             </div>
           </div>
 
-          {/* Box 2 — Enhanced prompt */}
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <EnhancedPromptCard
-              state={enhanceState}
-              enhanced={enhancedPrompt}
-              onEnhancedSend={handleGenerate}
-              model={model}
-            />
+            <EnhancedPromptCard state={enhanceState} enhanced={enhancedPrompt} onEnhancedSend={handleGenerate} model={model} colors={colors} />
             <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 10px" }}>
-              <ModelPicker value={model} onChange={(v) => setModel(v)} />
-              <span style={{ fontSize: 11.5, color: "rgba(255,255,255,0.3)" }}>selected model</span>
+              <ModelPicker value={model} onChange={(v) => setModel(v)} colors={colors} />
+              <span style={{ fontSize: 11.5, color: colors.textFaint }}>selected model</span>
             </div>
           </div>
 
-          {/* Box 3 — Generated image */}
-          <GeneratedCard state={genState} model={model} prompt={enhancedPrompt} uploadedImg={uploadedImg} />
+          <GeneratedCard state={genState} model={model} prompt={enhancedPrompt} uploadedImg={uploadedImg} colors={colors} />
         </div>
       ) : (
-        /* Drop zone */
         <div
           onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}
@@ -782,29 +756,28 @@ function ImageToUGCMode() {
             alignItems: "center",
             justifyContent: "center",
             gap: 12,
-            border: `1.5px dashed ${dragging ? "rgba(167,139,250,0.5)" : "rgba(255,255,255,0.1)"}`,
+            border: `1.5px dashed ${dragging ? colors.purpleBorder : colors.border}`,
             borderRadius: 14,
             cursor: "pointer",
             transition: "all 0.2s",
-            background: dragging ? "rgba(167,139,250,0.04)" : "transparent",
+            background: dragging ? colors.purpleSoft : "transparent",
           }}
         >
           <input ref={fileRef} type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => processFile(e.target.files[0])} />
-          <div style={{ width: 44, height: 44, borderRadius: 12, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", display: "flex", alignItems: "center", justifyContent: "center", color: "rgba(255,255,255,0.3)" }}>
+          <div style={{ width: 44, height: 44, borderRadius: 12, background: colors.softPanel, border: `1px solid ${colors.border}`, display: "flex", alignItems: "center", justifyContent: "center", color: colors.textMuted }}>
             <UploadIcon />
           </div>
           <div style={{ textAlign: "center" }}>
-            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.55)", margin: 0, fontWeight: 500 }}>Drop an image or click to upload</p>
-            <p style={{ fontSize: 11.5, color: "rgba(255,255,255,0.25)", marginTop: 4 }}>PNG, JPG, WebP · max 20MB</p>
+            <p style={{ fontSize: 13, color: colors.textSoft, margin: 0, fontWeight: 500 }}>Drop an image or click to upload</p>
+            <p style={{ fontSize: 11.5, color: colors.textFaint, marginTop: 4 }}>PNG, JPG, WebP · max 20MB</p>
           </div>
         </div>
       )}
 
-      {/* Bottom model selector when idle */}
       {stage === "idle" && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-          <span style={{ fontSize: 12, color: "rgba(255,255,255,0.3)" }}>Model</span>
-          <ModelPicker value={model} onChange={setModel} />
+          <span style={{ fontSize: 12, color: colors.textFaint }}>Model</span>
+          <ModelPicker value={model} onChange={setModel} colors={colors} />
         </div>
       )}
     </div>
@@ -820,7 +793,7 @@ const MODES = [
   { id: "image", label: "Image to UGC", icon: ImageIcon, desc: "Upload a product image" },
 ];
 
-export default function ImageSpace() {
+export default function ImageSpace({ theme, colors }) {
   const [mode, setMode] = useState(null);
 
   return (
@@ -829,26 +802,26 @@ export default function ImageSpace() {
         height: "100vh",
         display: "flex",
         flexDirection: "column",
-        background: "#0a0a0a",
-        color: "#e2e8f0",
+        background: colors.bg,
+        color: colors.text,
         fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
         fontSize: 13,
         overflow: "hidden",
+        transition: "background 0.2s ease, color 0.2s ease",
       }}
     >
       <style>{`
         * { box-sizing: border-box; margin: 0; padding: 0; }
         textarea, input { font-family: inherit; }
+        textarea::placeholder, input::placeholder { color: ${colors.textFaint}; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes shimmer {
           0% { background-position: -200% 0; }
           100% { background-position: 200% 0; }
         }
-        .mode-btn:hover { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.12) !important; }
-        .mode-btn:hover .mode-label { color: rgba(255,255,255,0.9) !important; }
         button:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
         ::-webkit-scrollbar { width: 4px; height: 4px; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb { background: ${colors.border}; border-radius: 999px; }
       `}</style>
 
       {/* ── Header ── */}
@@ -858,18 +831,15 @@ export default function ImageSpace() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "14px 24px",
-          borderBottom: "1px solid rgba(255,255,255,0.055)",
+          borderBottom: `1px solid ${colors.border}`,
           flexShrink: 0,
+          background: colors.bg,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div>
-            <h1 style={{ fontSize: 19, fontWeight: 700, color: "#fff", letterSpacing: "-0.01em" }}>Image Space</h1>
-          
-          </div>
-        </div>
+        <h1 style={{ fontSize: 19, fontWeight: 700, color: colors.text, letterSpacing: "-0.01em" }}>
+          Image Space
+        </h1>
 
-        {/* Mode selector top-right */}
         <div style={{ display: "flex", gap: 6 }}>
           {MODES.map((m) => {
             const Icon = m.icon;
@@ -877,7 +847,6 @@ export default function ImageSpace() {
             return (
               <button
                 key={m.id}
-                className="mode-btn"
                 onClick={() => setMode(m.id)}
                 style={{
                   display: "flex",
@@ -885,9 +854,9 @@ export default function ImageSpace() {
                   gap: 7,
                   padding: "7px 12px",
                   borderRadius: 8,
-                  border: `1px solid ${isActive ? "rgba(167,139,250,0.35)" : "rgba(255,255,255,0.08)"}`,
-                  background: isActive ? "rgba(167,139,250,0.1)" : "rgba(255,255,255,0.03)",
-                  color: isActive ? "#c4b5fd" : "rgba(255,255,255,0.45)",
+                  border: `1px solid ${isActive ? colors.purpleBorder : colors.border}`,
+                  background: isActive ? colors.purpleSoft : colors.softPanel,
+                  color: isActive ? colors.purpleText : colors.textMuted,
                   cursor: "pointer",
                   fontSize: 12.5,
                   fontWeight: isActive ? 600 : 400,
@@ -895,7 +864,7 @@ export default function ImageSpace() {
                 }}
               >
                 <Icon />
-                <span className="mode-label">{m.label}</span>
+                {m.label}
               </button>
             );
           })}
@@ -905,13 +874,12 @@ export default function ImageSpace() {
       {/* ── Body ── */}
       <div style={{ flex: 1, padding: "16px 24px 20px", overflow: "hidden", display: "flex", flexDirection: "column" }}>
         {!mode ? (
-          /* Landing — pick a mode */
           <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 24 }}>
             <div style={{ textAlign: "center" }}>
-              <h2 style={{ fontSize: 18, fontWeight: 700, color: "#fff", letterSpacing: "-0.02em", marginBottom: 8 }}>
+              <h2 style={{ fontSize: 18, fontWeight: 700, color: colors.text, letterSpacing: "-0.02em", marginBottom: 8 }}>
                 Create a UGC Ad
               </h2>
-              <p style={{ fontSize: 13, color: "rgba(255,255,255,0.38)", maxWidth: 360 }}>
+              <p style={{ fontSize: 13, color: colors.textMuted, maxWidth: 360 }}>
                 Choose how you want to generate your ad — from a prompt, a product URL, or an existing image.
               </p>
             </div>
@@ -930,29 +898,29 @@ export default function ImageSpace() {
                       gap: 10,
                       padding: "16px 18px",
                       borderRadius: 12,
-                      border: "1px solid rgba(255,255,255,0.08)",
-                      background: "rgba(255,255,255,0.025)",
-                      color: "rgba(255,255,255,0.75)",
+                      border: `1px solid ${colors.border}`,
+                      background: colors.softPanel,
+                      color: colors.textSoft,
                       cursor: "pointer",
                       width: 160,
                       textAlign: "left",
                       transition: "all 0.15s",
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = "rgba(167,139,250,0.3)";
-                      e.currentTarget.style.background = "rgba(167,139,250,0.06)";
+                      e.currentTarget.style.borderColor = colors.purpleBorder;
+                      e.currentTarget.style.background = colors.purpleSoft;
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
-                      e.currentTarget.style.background = "rgba(255,255,255,0.025)";
+                      e.currentTarget.style.borderColor = colors.border;
+                      e.currentTarget.style.background = colors.softPanel;
                     }}
                   >
-                    <div style={{ width: 30, height: 30, borderRadius: 8, background: "rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <div style={{ width: 30, height: 30, borderRadius: 8, background: colors.inputBg, display: "flex", alignItems: "center", justifyContent: "center" }}>
                       <Icon />
                     </div>
                     <div>
-                      <div style={{ fontSize: 13, fontWeight: 600, color: "#fff", marginBottom: 3 }}>{m.label}</div>
-                      <div style={{ fontSize: 11.5, color: "rgba(255,255,255,0.35)", lineHeight: 1.4 }}>{m.desc}</div>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: colors.text, marginBottom: 3 }}>{m.label}</div>
+                      <div style={{ fontSize: 11.5, color: colors.textFaint, lineHeight: 1.4 }}>{m.desc}</div>
                     </div>
                   </button>
                 );
@@ -960,11 +928,11 @@ export default function ImageSpace() {
             </div>
           </div>
         ) : mode === "prompt" ? (
-          <PromptMode />
+          <PromptMode colors={colors} />
         ) : mode === "url" ? (
-          <UrlMode />
+          <UrlMode colors={colors} />
         ) : (
-          <ImageToUGCMode />
+          <ImageToUGCMode colors={colors} />
         )}
       </div>
     </div>

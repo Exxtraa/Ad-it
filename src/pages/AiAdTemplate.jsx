@@ -110,7 +110,16 @@ const TEMPLATE_EXAMPLES = [
 
 function CopyIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
     </svg>
@@ -138,8 +147,17 @@ const fallbackColors = {
   greenLine: "#4ade80",
 };
 
+export default function AiAdTemplate(props) {
+  let themeData = null;
 
-export default function AiAdTemplate() {
+  try {
+    themeData = useTheme();
+  } catch (error) {
+    themeData = null;
+  }
+
+  const colors = props?.colors || themeData?.colors || fallbackColors;
+
   const [activeSlides, setActiveSlides] = useState(
     TEMPLATE_EXAMPLES.reduce((acc, item) => {
       acc[item.id] = 0;
@@ -158,7 +176,20 @@ export default function AiAdTemplate() {
 
   const handleCopy = async (prompt, id) => {
     try {
-      await navigator.clipboard.writeText(prompt);
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(prompt);
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = prompt;
+        textArea.style.position = "fixed";
+        textArea.style.opacity = "0";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textArea);
+      }
+
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 1600);
     } catch (error) {
@@ -173,24 +204,58 @@ export default function AiAdTemplate() {
         minHeight: "100%",
         display: "flex",
         flexDirection: "column",
-        background: "#0a0a0a",
-        color: "#e2e8f0",
+        background: colors.bg,
+        color: colors.textSoft,
         fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
       }}
     >
       <style>{`
         * { box-sizing: border-box; }
+
         .template-card:hover {
-          border-color: rgba(255,255,255,0.12) !important;
-          background: rgba(255,255,255,0.032) !important;
+          border-color: ${colors.purpleBorder} !important;
+          background: ${colors.softPanel} !important;
           transform: translateY(-2px);
         }
+
         .copy-btn:hover {
-          background: rgba(255,255,255,0.06) !important;
-          color: #fff !important;
+          background: ${colors.hover} !important;
+          color: ${colors.text} !important;
         }
+
         ::-webkit-scrollbar { width: 4px; height: 4px; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb { background: ${colors.textFaint}; border-radius: 999px; }
+
+        .templates-grid {
+          display: grid;
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 14px;
+          align-items: start;
+        }
+
+        @media (max-width: 1400px) {
+          .templates-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+          }
+        }
+
+        @media (max-width: 1100px) {
+          .templates-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+          }
+        }
+
+        @media (max-width: 800px) {
+          .templates-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+        }
+
+        @media (max-width: 560px) {
+          .templates-grid {
+            grid-template-columns: 1fr;
+          }
+        }
       `}</style>
 
       <header
@@ -199,26 +264,36 @@ export default function AiAdTemplate() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "14px 24px",
-          borderBottom: "1px solid rgba(255,255,255,0.055)",
+          borderBottom: `1px solid ${colors.border}`,
           flexShrink: 0,
         }}
       >
         <div>
-          <h1 style={{ fontSize: 19, fontWeight: 700, color: "#fff", letterSpacing: "-0.01em" }}>
+          <h1
+            style={{
+              fontSize: 19,
+              fontWeight: 700,
+              color: colors.text,
+              letterSpacing: "-0.01em",
+              margin: 0,
+            }}
+          >
             AI Ad Templates
           </h1>
+          <p
+            style={{
+              margin: "6px 0 0",
+              fontSize: 12.5,
+              color: colors.textMuted,
+            }}
+          >
+            8 examples, 4 preview images each, and one-click prompt copy.
+          </p>
         </div>
       </header>
 
       <div style={{ flex: 1, overflowY: "auto", padding: "18px 24px 24px" }}>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
-            gap: 14,
-            alignItems: "start",
-          }}
-        >
+        <div className="templates-grid">
           {TEMPLATE_EXAMPLES.map((item) => {
             const activeIndex = activeSlides[item.id];
             const activeImage = item.images[activeIndex];
@@ -228,8 +303,8 @@ export default function AiAdTemplate() {
                 key={item.id}
                 className="template-card"
                 style={{
-                  background: "rgba(255,255,255,0.022)",
-                  border: "1px solid rgba(255,255,255,0.065)",
+                  background: colors.softPanel,
+                  border: `1px solid ${colors.cardBorder}`,
                   borderRadius: 16,
                   padding: 12,
                   transition: "all 0.16s ease",
@@ -241,7 +316,7 @@ export default function AiAdTemplate() {
                     aspectRatio: "4 / 5",
                     borderRadius: 12,
                     overflow: "hidden",
-                    background: "rgba(255,255,255,0.03)",
+                    background: colors.inputBg,
                     marginBottom: 11,
                     position: "relative",
                   }}
@@ -271,13 +346,17 @@ export default function AiAdTemplate() {
                     {item.images.map((_, index) => (
                       <button
                         key={index}
+                        type="button"
                         onClick={() => handleDotClick(item.id, index)}
                         style={{
                           width: activeIndex === index ? 16 : 7,
                           height: 7,
                           borderRadius: 999,
                           border: "none",
-                          background: activeIndex === index ? "#fff" : "rgba(255,255,255,0.42)",
+                          background:
+                            activeIndex === index
+                              ? colors.text
+                              : "rgba(255,255,255,0.42)",
                           cursor: "pointer",
                           transition: "all 0.18s ease",
                           padding: 0,
@@ -293,8 +372,8 @@ export default function AiAdTemplate() {
                       display: "inline-flex",
                       padding: "4px 8px",
                       borderRadius: 999,
-                      background: "rgba(167,139,250,0.1)",
-                      color: "#c4b5fd",
+                      background: colors.purpleSoft,
+                      color: colors.purpleText,
                       fontSize: 10.5,
                       fontWeight: 600,
                       marginBottom: 8,
@@ -307,9 +386,10 @@ export default function AiAdTemplate() {
                     style={{
                       fontSize: 14,
                       fontWeight: 700,
-                      color: "#fff",
+                      color: colors.text,
                       lineHeight: 1.35,
                       marginBottom: 8,
+                      marginTop: 0,
                       letterSpacing: "-0.015em",
                     }}
                   >
@@ -320,12 +400,13 @@ export default function AiAdTemplate() {
                     style={{
                       fontSize: 11.5,
                       lineHeight: 1.6,
-                      color: "rgba(255,255,255,0.38)",
+                      color: colors.textMuted,
                       display: "-webkit-box",
                       WebkitLineClamp: 4,
                       WebkitBoxOrient: "vertical",
                       overflow: "hidden",
                       minHeight: 74,
+                      margin: 0,
                     }}
                   >
                     {item.prompt}
@@ -333,6 +414,7 @@ export default function AiAdTemplate() {
                 </div>
 
                 <button
+                  type="button"
                   className="copy-btn"
                   onClick={() => handleCopy(item.prompt, item.id)}
                   style={{
@@ -343,9 +425,13 @@ export default function AiAdTemplate() {
                     gap: 7,
                     padding: "10px 12px",
                     borderRadius: 10,
-                    border: "1px solid rgba(255,255,255,0.08)",
-                    background: copiedId === item.id ? "rgba(167,139,250,0.1)" : "rgba(255,255,255,0.03)",
-                    color: copiedId === item.id ? "#c4b5fd" : "rgba(255,255,255,0.62)",
+                    border: `1px solid ${colors.border}`,
+                    background:
+                      copiedId === item.id ? colors.purpleSoft : colors.inputBg,
+                    color:
+                      copiedId === item.id
+                        ? colors.purpleText
+                        : colors.textSoft,
                     cursor: "pointer",
                     fontSize: 12,
                     fontWeight: 700,

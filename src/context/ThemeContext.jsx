@@ -22,7 +22,6 @@ const themeMap = {
     purpleBorder: "rgba(167,139,250,0.16)",
     purpleText: "#c4b5fd",
     scrollbar: "rgba(255,255,255,0.08)",
-    greenLine: "#4ade80",
   },
   light: {
     bg: "#f5f5f5",
@@ -43,7 +42,6 @@ const themeMap = {
     purpleBorder: "rgba(124,58,237,0.14)",
     purpleText: "#7c3aed",
     scrollbar: "rgba(0,0,0,0.12)",
-    greenLine: "#22c55e",
   },
 };
 
@@ -63,7 +61,7 @@ export function ThemeProvider({ children }) {
       toggleTheme,
       colors,
     }),
-    [theme]
+    [theme, colors]
   );
 
   return (

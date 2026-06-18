@@ -109,7 +109,7 @@ const PLATFORMS = [
   },
 ];
 
-export default function SocialConnectors() {
+export default function SocialConnectors({ theme, colors }) {
   const [connected, setConnected] = useState({});
   const [hovered, setHovered] = useState(null);
 
@@ -124,17 +124,19 @@ export default function SocialConnectors() {
         minHeight: "100%",
         display: "flex",
         flexDirection: "column",
-        background: "#0a0a0a",
-        color: "#e2e8f0",
+        background: colors.bg,
+        color: colors.text,
         fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+        transition: "background 0.2s ease, color 0.2s ease",
       }}
     >
       <style>{`
         * { box-sizing: border-box; }
         ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb { background: ${colors.border}; border-radius: 999px; }
         .connect-btn:hover { opacity: 0.88; transform: translateY(-1px); }
         .disconnect-btn:hover { background: rgba(239,68,68,0.1) !important; border-color: rgba(239,68,68,0.22) !important; color: #fca5a5 !important; }
+        button:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
       `}</style>
 
       <header
@@ -143,19 +145,35 @@ export default function SocialConnectors() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "14px 24px",
-          borderBottom: "1px solid rgba(255,255,255,0.055)",
+          borderBottom: `1px solid ${colors.border}`,
           flexShrink: 0,
+          background: colors.bg,
         }}
       >
         <div>
-          <h1 style={{ fontSize: 19, fontWeight: 700, color: "#fff", letterSpacing: "-0.01em" }}>
+          <h1
+            style={{
+              fontSize: 19,
+              fontWeight: 700,
+              color: colors.text,
+              letterSpacing: "-0.01em",
+            }}
+          >
             Social Connectors
           </h1>
         </div>
       </header>
 
       <div style={{ flex: 1, overflowY: "auto", padding: "18px 24px 24px" }}>
-        <p style={{ fontSize: 13, color: "rgba(255,255,255,0.35)", marginBottom: 20, maxWidth: 640, lineHeight: 1.65 }}>
+        <p
+          style={{
+            fontSize: 13,
+            color: colors.textMuted,
+            marginBottom: 20,
+            maxWidth: 640,
+            lineHeight: 1.65,
+          }}
+        >
           Connect your social accounts to publish UGC ads, reels and posts directly from Ad it without downloading and re-uploading.
         </p>
 
@@ -176,17 +194,17 @@ export default function SocialConnectors() {
                 onMouseEnter={() => setHovered(platform.id)}
                 onMouseLeave={() => setHovered(null)}
                 style={{
-                  background: "rgba(255,255,255,0.022)",
+                  background: colors.softPanel,
                   border: isHovered
                     ? `1.5px solid ${platform.glowColor}`
                     : isConnected
                     ? "1.5px solid rgba(134,239,172,0.25)"
-                    : "1px solid rgba(255,255,255,0.065)",
+                    : `1px solid ${colors.cardBorder}`,
                   borderRadius: 18,
                   padding: "20px 18px 16px",
                   transition: "all 0.2s ease",
                   boxShadow: isHovered
-                    ? `0 0 24px ${platform.glowColor}, 0 4px 20px rgba(0,0,0,0.4)`
+                    ? `0 0 24px ${platform.glowColor}, 0 4px 20px rgba(0,0,0,0.18)`
                     : isConnected
                     ? "0 0 12px rgba(134,239,172,0.1)"
                     : "none",
@@ -196,7 +214,14 @@ export default function SocialConnectors() {
                   gap: 12,
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    width: "100%",
+                  }}
+                >
                   <div
                     style={{
                       width: 48,
@@ -233,10 +258,24 @@ export default function SocialConnectors() {
                 </div>
 
                 <div>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", marginBottom: 5, letterSpacing: "-0.01em" }}>
+                  <div
+                    style={{
+                      fontSize: 14,
+                      fontWeight: 700,
+                      color: colors.text,
+                      marginBottom: 5,
+                      letterSpacing: "-0.01em",
+                    }}
+                  >
                     {platform.name}
                   </div>
-                  <div style={{ fontSize: 12, color: "rgba(255,255,255,0.38)", lineHeight: 1.6 }}>
+                  <div
+                    style={{
+                      fontSize: 12,
+                      color: colors.textMuted,
+                      lineHeight: 1.6,
+                    }}
+                  >
                     {platform.desc}
                   </div>
                 </div>
@@ -248,11 +287,9 @@ export default function SocialConnectors() {
                     width: "100%",
                     padding: "10px 12px",
                     borderRadius: 12,
-                    border: isConnected ? "1px solid rgba(255,255,255,0.08)" : "none",
-                    background: isConnected
-                      ? "rgba(255,255,255,0.03)"
-                      : platform.gradient,
-                    color: isConnected ? "rgba(255,255,255,0.55)" : "#fff",
+                    border: isConnected ? `1px solid ${colors.border}` : "none",
+                    background: isConnected ? colors.inputBg : platform.gradient,
+                    color: isConnected ? colors.textSoft : "#fff",
                     fontSize: 12.5,
                     fontWeight: 700,
                     cursor: "pointer",
