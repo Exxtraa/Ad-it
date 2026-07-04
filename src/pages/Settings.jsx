@@ -135,7 +135,6 @@ export default function Settings() {
   const [subscription, setSubscription] = useState(null);
   const [loadingSub, setLoadingSub] = useState(true);
 
-  // Pull dynamic subscription from Supabase
   useEffect(() => {
     const fetchSubscription = async () => {
       if (!user?.id) return;
@@ -161,7 +160,6 @@ export default function Settings() {
     fetchSubscription();
   }, [user]);
 
-  // Dynamic user data from Google OAuth via Supabase
   const userName =
     user?.user_metadata?.full_name ||
     user?.user_metadata?.name ||
@@ -172,7 +170,6 @@ export default function Settings() {
     user?.user_metadata?.avatar_url || user?.user_metadata?.picture || null;
   const userInitial = userName?.[0]?.toUpperCase() || "U";
 
-  // Derive plan from subscription row
   const currentPlanId =
     subscription?.plan_id ||
     subscription?.plan ||
@@ -234,27 +231,146 @@ export default function Settings() {
       }}
     >
       <style>{`
-  *, *::before, *::after {
-    box-sizing: border-box;
-    transition: background 0.15s ease, background-color 0.15s ease,
-                border-color 0.15s ease, color 0.15s ease,
-                box-shadow 0.15s ease !important;
-  }
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.18); border-radius: 999px; }
-  .s-action-btn:hover { background: rgba(167,139,250,0.08) !important; color: #a78bfa !important; border-color: rgba(167,139,250,0.2) !important; }
-  .s-signout-btn:hover { background: rgba(239,68,68,0.1) !important; border-color: rgba(239,68,68,0.22) !important; color: #fca5a5 !important; }
-  .s-plan-card:hover { border-color: rgba(167,139,250,0.28) !important; }
-  .s-toggle-pill:hover { opacity: 0.85; }
-  .s-upgrade-btn:hover { opacity: 0.88; transform: translateY(-1px); }
-`}</style>
+        *, *::before, *::after {
+          box-sizing: border-box;
+          transition: background 0.15s ease, background-color 0.15s ease,
+                      border-color 0.15s ease, color 0.15s ease,
+                      box-shadow 0.15s ease !important;
+        }
 
-      {/* HEADER */}
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.18); border-radius: 999px; }
+
+        .s-action-btn:hover {
+          background: rgba(167,139,250,0.08) !important;
+          color: #a78bfa !important;
+          border-color: rgba(167,139,250,0.2) !important;
+        }
+
+        .s-signout-btn:hover {
+          background: rgba(239,68,68,0.1) !important;
+          border-color: rgba(239,68,68,0.22) !important;
+          color: #fca5a5 !important;
+        }
+
+        .s-plan-card:hover {
+          border-color: rgba(167,139,250,0.28) !important;
+        }
+
+        .s-toggle-pill:hover {
+          opacity: 0.85;
+        }
+
+        .s-upgrade-btn:hover {
+          opacity: 0.88;
+          transform: translateY(-1px);
+        }
+
+        .s-settings-shell {
+          flex: 1;
+          overflow-y: auto;
+          padding: 18px 22px 36px;
+        }
+
+        .s-plan-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 11px;
+        }
+
+        @media (max-width: 1100px) {
+          .s-plan-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+        }
+
+        @media (max-width: 760px) {
+          .s-header {
+            padding: 12px 16px !important;
+          }
+
+          .s-settings-shell {
+            padding: 16px 16px 28px !important;
+          }
+
+          .s-account-top {
+            flex-wrap: wrap;
+            align-items: flex-start !important;
+          }
+
+          .s-account-row {
+            flex-direction: column;
+            align-items: flex-start !important;
+          }
+
+          .s-subscription-top {
+            flex-direction: column;
+            align-items: flex-start !important;
+          }
+
+          .s-subscription-actions {
+            width: 100%;
+            flex-wrap: wrap;
+          }
+
+          .s-subscription-actions > button {
+            flex: 1 1 180px;
+          }
+
+          .s-annual-box {
+            flex-direction: column;
+            align-items: flex-start !important;
+          }
+
+          .s-signout-row {
+            flex-direction: column;
+            align-items: flex-start !important;
+          }
+
+          .s-plan-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        @media (max-width: 560px) {
+          .s-title {
+            font-size: 17px !important;
+          }
+
+          .s-account-top,
+          .s-account-row,
+          .s-signout-row {
+            padding-left: 14px !important;
+            padding-right: 14px !important;
+          }
+
+          .s-plan-card {
+            padding: 15px 13px !important;
+          }
+
+          .s-subscription-card {
+            padding: 15px 14px !important;
+          }
+
+          .s-signout-btn,
+          .s-full-btn {
+            width: 100%;
+            justify-content: center;
+          }
+
+          .s-toggle-pill {
+            transform: scale(0.98);
+          }
+        }
+      `}</style>
+
       <header
+        className="s-header"
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
+          gap: 12,
           padding: "13px 22px",
           borderBottom: `1px solid ${C.border}`,
           flexShrink: 0,
@@ -263,17 +379,18 @@ export default function Settings() {
         }}
       >
         <h1
+          className="s-title"
           style={{
             fontSize: 18,
             fontWeight: 700,
             color: C.text,
             letterSpacing: "-0.01em",
+            margin: 0,
           }}
         >
           Settings
         </h1>
 
-        {/* DAY / NIGHT TOGGLE in top right */}
         <div
           className="s-toggle-pill"
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
@@ -287,10 +404,10 @@ export default function Settings() {
             padding: "3px",
             cursor: "pointer",
             transition: "all 0.18s ease",
+            flexShrink: 0,
           }}
           title={`Switch to ${isDark ? "light" : "dark"} mode`}
         >
-          {/* Sun option */}
           <div
             style={{
               width: 32,
@@ -306,7 +423,7 @@ export default function Settings() {
           >
             <SunIcon />
           </div>
-          {/* Moon option */}
+
           <div
             style={{
               width: 32,
@@ -325,17 +442,8 @@ export default function Settings() {
         </div>
       </header>
 
-      {/* BODY */}
-      <div
-        style={{
-          flex: 1,
-          overflowY: "auto",
-          padding: "18px 22px 36px",
-          transition: "background 0.22s ease",
-        }}
-      >
+      <div className="s-settings-shell">
         <div style={{ maxWidth: 720 }}>
-          {/* ─── ACCOUNT SECTION ─── */}
           <section style={{ marginBottom: 26 }}>
             <p
               style={{
@@ -359,8 +467,8 @@ export default function Settings() {
                 transition: "all 0.22s ease",
               }}
             >
-              {/* Avatar row */}
               <div
+                className="s-account-top"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -404,19 +512,29 @@ export default function Settings() {
 
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div
-                    style={{ fontSize: 14.5, fontWeight: 700, color: C.text }}
+                    style={{
+                      fontSize: 14.5,
+                      fontWeight: 700,
+                      color: C.text,
+                      wordBreak: "break-word",
+                    }}
                   >
                     {userName}
                   </div>
                   <div
-                    style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}
+                    style={{
+                      fontSize: 12,
+                      color: C.textMuted,
+                      marginTop: 2,
+                      wordBreak: "break-word",
+                    }}
                   >
                     {userEmail}
                   </div>
                 </div>
 
                 <button
-                  className="s-action-btn"
+                  className="s-action-btn s-full-btn"
                   style={{
                     padding: "8px 13px",
                     borderRadius: 10,
@@ -432,9 +550,23 @@ export default function Settings() {
                 >
                   Change avatar
                 </button>
+
+                <button
+                onClick={async () => {
+                  const { data } = await supabase.auth.getSession();
+                  console.log("TOKEN:", data.session?.access_token);
+                  await navigator.clipboard.writeText(
+                    data.session?.access_token || "",
+                  );
+                  alert("Token copied");
+                }}
+              >
+                Copy Token
+              </button>
               </div>
 
-              {/* Fields */}
+              
+
               {[
                 {
                   label: "Full Name",
@@ -453,6 +585,7 @@ export default function Settings() {
               ].map((row, i) => (
                 <div
                   key={i}
+                  className="s-account-row"
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -462,7 +595,7 @@ export default function Settings() {
                     gap: 12,
                   }}
                 >
-                  <div>
+                  <div style={{ minWidth: 0 }}>
                     <div
                       style={{
                         fontSize: 11,
@@ -474,14 +607,20 @@ export default function Settings() {
                       {row.label}
                     </div>
                     <div
-                      style={{ fontSize: 13.5, color: C.text, fontWeight: 500 }}
+                      style={{
+                        fontSize: 13.5,
+                        color: C.text,
+                        fontWeight: 500,
+                        wordBreak: "break-word",
+                      }}
                     >
                       {row.value}
                     </div>
                   </div>
+
                   {row.action && (
                     <button
-                      className="s-action-btn"
+                      className="s-action-btn s-full-btn"
                       style={{
                         padding: "8px 13px",
                         borderRadius: 10,
@@ -504,7 +643,6 @@ export default function Settings() {
             </div>
           </section>
 
-          {/* ─── SUBSCRIPTION SECTION ─── */}
           <section style={{ marginBottom: 26 }}>
             <p
               style={{
@@ -545,6 +683,7 @@ export default function Settings() {
             ) : (
               <>
                 <div
+                  className="s-subscription-card"
                   style={{
                     background: isDark
                       ? "linear-gradient(135deg, rgba(167,139,250,0.09), rgba(255,255,255,0.02))"
@@ -557,6 +696,7 @@ export default function Settings() {
                   }}
                 >
                   <div
+                    className="s-subscription-top"
                     style={{
                       display: "flex",
                       alignItems: "flex-start",
@@ -565,7 +705,7 @@ export default function Settings() {
                       flexWrap: "wrap",
                     }}
                   >
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       <div
                         style={{
                           fontSize: 11.5,
@@ -575,12 +715,14 @@ export default function Settings() {
                       >
                         Thanks for subscribing to Ad it
                       </div>
+
                       <div
                         style={{
                           display: "flex",
                           alignItems: "center",
                           gap: 9,
                           marginBottom: 4,
+                          flexWrap: "wrap",
                         }}
                       >
                         <span
@@ -592,6 +734,7 @@ export default function Settings() {
                         >
                           {currentPlanData.name} Plan
                         </span>
+
                         <span
                           style={{
                             padding: "3px 9px",
@@ -608,7 +751,14 @@ export default function Settings() {
                             : (subscription?.status || "ACTIVE").toUpperCase()}
                         </span>
                       </div>
-                      <div style={{ fontSize: 12, color: C.textMuted }}>
+
+                      <div
+                        style={{
+                          fontSize: 12,
+                          color: C.textMuted,
+                          wordBreak: "break-word",
+                        }}
+                      >
                         Renews on {renewalDate} · {currentPlanData.price}/
                         {currentPlanData.period === "one time"
                           ? "one time"
@@ -616,7 +766,10 @@ export default function Settings() {
                       </div>
                     </div>
 
-                    <div style={{ display: "flex", gap: 8 }}>
+                    <div
+                      className="s-subscription-actions"
+                      style={{ display: "flex", gap: 8 }}
+                    >
                       <button
                         className="s-action-btn"
                         style={{
@@ -633,6 +786,7 @@ export default function Settings() {
                       >
                         Manage
                       </button>
+
                       <button
                         className="s-upgrade-btn"
                         onClick={() => setShowPlans((v) => !v)}
@@ -654,6 +808,7 @@ export default function Settings() {
                   </div>
 
                   <div
+                    className="s-annual-box"
                     style={{
                       marginTop: 13,
                       padding: "9px 13px",
@@ -670,7 +825,9 @@ export default function Settings() {
                     <div style={{ fontSize: 12.5, color: C.textMuted }}>
                       💡 Save 17% by switching to an annual plan
                     </div>
+
                     <button
+                      className="s-full-btn"
                       style={{
                         padding: "6px 13px",
                         borderRadius: 8,
@@ -687,15 +844,8 @@ export default function Settings() {
                   </div>
                 </div>
 
-                {/* Plan cards */}
                 {showPlans && (
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                      gap: 11,
-                    }}
-                  >
+                  <div className="s-plan-grid">
                     {PLANS.map((plan) => {
                       const isCurrent = plan.id === currentPlanData.id;
                       return (
@@ -713,27 +863,26 @@ export default function Settings() {
                             padding: "17px 15px",
                             transition: "all 0.16s",
                             position: "relative",
+                            minWidth: 0,
                           }}
                         >
-                          <span
-                            style={{
-                              position: "absolute",
-                              top: 11,
-                              right: 11,
-                              padding: "2px 8px",
-                              borderRadius: 999,
-                              background: "rgba(167,139,250,0.14)",
-                              color: "#c4b5fd",
-                              fontSize: 9.5,
-                              fontWeight: 700,
-                            }}
-                          >
-                            {isCurrent
-                              ? "CURRENT"
-                              : plan.popular
-                                ? "POPULAR"
-                                : ""}
-                          </span>
+                          {(isCurrent || plan.popular) && (
+                            <span
+                              style={{
+                                position: "absolute",
+                                top: 11,
+                                right: 11,
+                                padding: "2px 8px",
+                                borderRadius: 999,
+                                background: "rgba(167,139,250,0.14)",
+                                color: "#c4b5fd",
+                                fontSize: 9.5,
+                                fontWeight: 700,
+                              }}
+                            >
+                              {isCurrent ? "CURRENT" : "POPULAR"}
+                            </span>
+                          )}
 
                           <div
                             style={{
@@ -741,10 +890,12 @@ export default function Settings() {
                               fontWeight: 800,
                               color: C.text,
                               marginBottom: 3,
+                              paddingRight: 60,
                             }}
                           >
                             {plan.name}
                           </div>
+
                           <div
                             style={{
                               fontSize: 22,
@@ -752,6 +903,7 @@ export default function Settings() {
                               color: C.text,
                               letterSpacing: "-0.03em",
                               marginBottom: 2,
+                              lineHeight: 1.1,
                             }}
                           >
                             {plan.price}
@@ -766,6 +918,7 @@ export default function Settings() {
                               {plan.period}
                             </span>
                           </div>
+
                           <div
                             style={{
                               fontSize: 11.5,
@@ -800,12 +953,13 @@ export default function Settings() {
                                 >
                                   <CheckIcon />
                                 </span>
-                                {f}
+                                <span style={{ minWidth: 0 }}>{f}</span>
                               </div>
                             ))}
                           </div>
 
                           <button
+                            className="s-full-btn"
                             style={{
                               width: "100%",
                               padding: "9px",
@@ -836,7 +990,6 @@ export default function Settings() {
             )}
           </section>
 
-          {/* ─── SIGN OUT ─── */}
           <section>
             <p
               style={{
@@ -852,6 +1005,7 @@ export default function Settings() {
             </p>
 
             <div
+              className="s-signout-row"
               style={{
                 background: C.surface,
                 border: `1px solid ${C.border}`,
@@ -865,7 +1019,7 @@ export default function Settings() {
                 transition: "all 0.22s ease",
               }}
             >
-              <div>
+              <div style={{ minWidth: 0 }}>
                 <div
                   style={{
                     fontSize: 13.5,
@@ -882,11 +1036,12 @@ export default function Settings() {
               </div>
 
               <button
-                className="s-signout-btn"
+                className="s-signout-btn s-full-btn"
                 onClick={handleSignOut}
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
+                  justifyContent: "center",
                   gap: 8,
                   padding: "9px 15px",
                   borderRadius: 10,

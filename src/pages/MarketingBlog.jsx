@@ -1,39 +1,5 @@
-import { useState } from "react";
-
-const BLOGS = [
-  {
-    id: 1,
-    title: "Why Short-Form UGC Ads Are Outperforming Polished Brand Creatives",
-    excerpt:
-      "Consumers are responding more to native-looking creator content than to overproduced ads. The trust gap is now one of the biggest levers in paid social performance.",
-    body: [
-      "Short-form UGC ads work because they feel like platform content first and advertising second. That lowers resistance and increases watch time in the first three seconds.",
-      "The strongest UGC creatives usually open with a direct problem statement, a fast visual hook, and a product payoff early in the script. You do not need cinematic production to make them effective.",
-      "For most DTC brands, the winning formula is clarity over polish. Native tone, product-in-use shots, and believable voiceovers consistently beat overly branded creatives.",
-    ],
-    author: "Ad it Editorial",
-    readTime: "4 min read",
-    date: "Jun 16",
-    category: "Performance",
-    upvotes: 18,
-  },
-  {
-    id: 2,
-    title: "How To Turn One Product Page Into Multiple Winning UGC Angles",
-    excerpt:
-      "A single product page already contains most of the inputs needed for hooks, objections, problem-solution framing, and testimonial-style ad concepts.",
-    body: [
-      "Start by extracting the core customer pain point, the primary product promise, and one proof element such as reviews or a measurable outcome. Those three inputs already create several ad directions.",
-      "From there, rewrite the message into different angles: problem-first, routine-based, reaction-style, before-and-after, and founder-led. Each angle should still point back to the same product value.",
-      "The goal is not to make one perfect ad. The goal is to generate multiple believable creative variants quickly, test them, and scale the message that gets attention and clicks.",
-    ],
-    author: "Ad it Editorial",
-    readTime: "6 min read",
-    date: "Jun 14",
-    category: "Creative Strategy",
-    upvotes: 27,
-  },
-];
+import { useMemo, useState } from "react";
+import { MARKETING_BLOGS } from "../content/blogs";
 
 function BlogIcon() {
   return (
@@ -71,17 +37,20 @@ function UpvoteIcon() {
 
 export default function MarketingBlog({ theme, colors }) {
   const [selectedBlog, setSelectedBlog] = useState(null);
-  const [votes, setVotes] = useState(() =>
-    BLOGS.reduce((acc, blog) => {
-      acc[blog.id] = blog.upvotes;
+
+  const initialVotes = useMemo(() => {
+    return MARKETING_BLOGS.reduce((acc, blog) => {
+      acc[blog.id] = blog.upvotes || 0;
       return acc;
-    }, {})
-  );
+    }, {});
+  }, []);
+
+  const [votes, setVotes] = useState(initialVotes);
   const [voted, setVoted] = useState({});
 
   const handleUpvote = (id) => {
     if (voted[id]) return;
-    setVotes((prev) => ({ ...prev, [id]: prev[id] + 1 }));
+    setVotes((prev) => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
     setVoted((prev) => ({ ...prev, [id]: true }));
   };
 
@@ -110,9 +79,48 @@ export default function MarketingBlog({ theme, colors }) {
         }
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-thumb { background: ${colors.border}; border-radius: 999px; }
+
+        @media (max-width: 640px) {
+          .blog-header {
+            padding: 14px 16px !important;
+          }
+
+          .blog-body {
+            padding: 16px !important;
+          }
+
+          .blog-list-wrap {
+            gap: 10px !important;
+          }
+
+          .blog-card {
+            padding: 14px !important;
+          }
+
+          .blog-card-row {
+            flex-direction: column !important;
+            align-items: stretch !important;
+          }
+
+          .blog-card-arrow {
+            width: 100% !important;
+            height: 36px !important;
+            border-radius: 10px !important;
+          }
+
+          .blog-article {
+            padding: 16px 16px 18px !important;
+          }
+
+          .blog-article-title {
+            font-size: 22px !important;
+            line-height: 1.18 !important;
+          }
+        }
       `}</style>
 
       <header
+        className="blog-header"
         style={{
           display: "flex",
           alignItems: "center",
@@ -123,19 +131,45 @@ export default function MarketingBlog({ theme, colors }) {
           background: colors.bg,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+          <div
+            style={{
+              width: 30,
+              height: 30,
+              borderRadius: 10,
+              background: colors.softPanel,
+              border: `1px solid ${colors.border}`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: colors.textSoft,
+              flexShrink: 0,
+            }}
+          >
+            <BlogIcon />
+          </div>
+
           <div>
-            <h1 style={{ fontSize: 19, fontWeight: 700, color: colors.text, letterSpacing: "-0.01em" }}>
+            <h1 style={{ fontSize: 19, fontWeight: 700, color: colors.text, letterSpacing: "-0.01em", margin: 0 }}>
               Marketing Blogs
             </h1>
           </div>
         </div>
       </header>
 
-      <div style={{ flex: 1, overflowY: "auto", padding: "18px 24px 24px" }}>
+      <div className="blog-body" style={{ flex: 1, overflowY: "auto", padding: "18px 24px 24px" }}>
         {!selectedBlog ? (
-          <div style={{ maxWidth: 860, margin: "0 auto", display: "flex", flexDirection: "column", gap: 12 }}>
-            {BLOGS.map((blog) => (
+          <div
+            className="blog-list-wrap"
+            style={{
+              maxWidth: 860,
+              margin: "0 auto",
+              display: "flex",
+              flexDirection: "column",
+              gap: 12,
+            }}
+          >
+            {MARKETING_BLOGS.map((blog) => (
               <button
                 key={blog.id}
                 className="blog-card"
@@ -151,7 +185,15 @@ export default function MarketingBlog({ theme, colors }) {
                   transition: "all 0.16s",
                 }}
               >
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 14, alignItems: "flex-start" }}>
+                <div
+                  className="blog-card-row"
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 14,
+                    alignItems: "flex-start",
+                  }}
+                >
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
                       <span
@@ -166,7 +208,9 @@ export default function MarketingBlog({ theme, colors }) {
                       >
                         {blog.category}
                       </span>
-                      <span style={{ fontSize: 11.5, color: colors.textFaint }}>{blog.date}</span>
+                      <span style={{ fontSize: 11.5, color: colors.textFaint }}>
+                        {blog.dateLabel || blog.date}
+                      </span>
                     </div>
 
                     <h2
@@ -177,6 +221,7 @@ export default function MarketingBlog({ theme, colors }) {
                         color: colors.text,
                         letterSpacing: "-0.02em",
                         marginBottom: 8,
+                        marginTop: 0,
                       }}
                     >
                       {blog.title}
@@ -212,6 +257,7 @@ export default function MarketingBlog({ theme, colors }) {
                   </div>
 
                   <div
+                    className="blog-card-arrow"
                     style={{
                       width: 30,
                       height: 30,
@@ -255,6 +301,7 @@ export default function MarketingBlog({ theme, colors }) {
             </button>
 
             <article
+              className="blog-article"
               style={{
                 background: colors.softPanel,
                 border: `1px solid ${colors.cardBorder}`,
@@ -279,6 +326,7 @@ export default function MarketingBlog({ theme, colors }) {
                 </span>
 
                 <h1
+                  className="blog-article-title"
                   style={{
                     fontSize: 28,
                     lineHeight: 1.12,
@@ -286,6 +334,7 @@ export default function MarketingBlog({ theme, colors }) {
                     color: colors.text,
                     letterSpacing: "-0.035em",
                     marginBottom: 10,
+                    marginTop: 0,
                   }}
                 >
                   {selectedBlog.title}
@@ -303,7 +352,7 @@ export default function MarketingBlog({ theme, colors }) {
                 >
                   <span>{selectedBlog.author}</span>
                   <span>•</span>
-                  <span>{selectedBlog.date}</span>
+                  <span>{selectedBlog.dateLabel || selectedBlog.date}</span>
                   <span>•</span>
                   <span>{selectedBlog.readTime}</span>
                 </div>
@@ -359,7 +408,7 @@ export default function MarketingBlog({ theme, colors }) {
                   }}
                 >
                   <UpvoteIcon />
-                  {votes[selectedBlog.id]} {voted[selectedBlog.id] ? "Upvoted" : "Upvote"}
+                  {votes[selectedBlog.id] || 0} {voted[selectedBlog.id] ? "Upvoted" : "Upvote"}
                 </button>
               </div>
             </article>

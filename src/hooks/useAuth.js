@@ -26,6 +26,7 @@ export function useAuth() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!mounted) return;
       setSession(session ?? null);
       setUser(session?.user ?? null);
       setLoading(false);
@@ -37,5 +38,28 @@ export function useAuth() {
     };
   }, []);
 
-  return { user, session, loading, isAuthenticated: !!user };
+  const signInWithGoogle = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
+    if (error) throw error;
+  };
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    window.location.replace("/");
+  };
+
+  return {
+    user,
+    session,
+    loading,
+    isAuthenticated: !!user,
+    accessToken: session?.access_token ?? null,
+    signInWithGoogle,
+    signOut,
+  };
 }

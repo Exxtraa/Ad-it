@@ -67,11 +67,48 @@ export default function ReportIssue({ theme, colors }) {
           opacity: 0.92;
           transform: translateY(-1px);
         }
+
+        .report-subscription-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 12px;
+          margin-right: 17px;
+        }
+
+        @media (max-width: 640px) {
+          .report-wrap {
+            padding: 16px !important;
+          }
+
+          .report-subscription-grid {
+            grid-template-columns: 1fr;
+            margin-right: 0;
+          }
+
+          .report-form {
+            padding: 14px !important;
+          }
+
+          .report-footer {
+            flex-direction: column;
+            align-items: stretch !important;
+          }
+
+          .report-send-btn {
+            width: 100%;
+            justify-content: center;
+          }
+
+          .report-title {
+            font-size: 18px !important;
+          }
+        }
       `}</style>
 
       <div style={{ maxWidth: 760 }}>
-        <div style={{ marginBottom: 18 }}>
+        <div className="report-wrap" style={{ marginBottom: 18 }}>
           <h1
+            className="report-title"
             style={{
               fontSize: 20,
               fontWeight: 800,
@@ -95,19 +132,13 @@ export default function ReportIssue({ theme, colors }) {
         </div>
 
         <div
+          className="report-wrap"
           style={{
             padding: "16px 18px",
             marginBottom: 11,
           }}
         >
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-              gap: 12,
-              marginRight: 17,
-            }}
-          >
+          <div className="report-subscription-grid">
             <div
               style={{
                 background: colors.inputBg,
@@ -140,6 +171,7 @@ export default function ReportIssue({ theme, colors }) {
 
         <form
           onSubmit={handleSubmit}
+          className="report-form"
           style={{
             background: colors.softPanel,
             border: `1px solid ${colors.cardBorder}`,
@@ -224,14 +256,17 @@ export default function ReportIssue({ theme, colors }) {
             />
           </div>
 
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <div
+            className="report-footer"
+            style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}
+          >
             <div style={{ fontSize: 11.5, color: sent ? colors.greenLine : colors.textFaint }}>
               {sent ? "Issue sent successfully." : "Your report helps improve the platform."}
             </div>
 
             <button
               type="submit"
-              className="send-btn"
+              className="send-btn report-send-btn"
               style={{
                 display: "inline-flex",
                 alignItems: "center",

@@ -54,22 +54,24 @@ const PLATFORMS = [
     ),
   },
   {
-    id: "reddit",
-    name: "Reddit",
-    desc: "Share in communities and subreddits.",
-    glowColor: "rgba(255,69,0,0.5)",
-    gradient: "linear-gradient(135deg,#ff4500,#cc3700)",
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="10" />
-        <path d="M14.5 9a2.5 2.5 0 0 1 2.5 2.5c0 1.38-1.12 2.5-2.5 2.5" />
-        <path d="M9.5 9a2.5 2.5 0 0 0-2.5 2.5c0 1.38 1.12 2.5 2.5 2.5" />
-        <path d="M9 15.5s1 1 3 1 3-1 3-1" />
-        <circle cx="9.5" cy="11.5" r="0.5" fill="currentColor" />
-        <circle cx="14.5" cy="11.5" r="0.5" fill="currentColor" />
-      </svg>
-    ),
-  },
+  id: "reddit",
+  name: "Reddit",
+  desc: "Share in communities and subreddits.",
+  glowColor: "rgba(255,69,0,0.5)",
+  gradient: "linear-gradient(135deg,#ff4500,#cc3700)",
+  icon: (
+    <img
+      src={`${import.meta.env.BASE_URL}images/Reddit.png`}
+      alt="Reddit"
+      style={{
+        width: 28,
+        height: 28,
+        objectFit: "contain",
+        display: "block",
+      }}
+    />
+  ),
+},
   {
     id: "tiktok",
     name: "TikTok",
@@ -96,17 +98,24 @@ const PLATFORMS = [
     ),
   },
   {
-    id: "pinterest",
-    name: "Pinterest",
-    desc: "Post pins and visual product content.",
-    glowColor: "rgba(230,0,35,0.45)",
-    gradient: "linear-gradient(135deg,#e60023,#ad081b)",
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 12c0 2.76 1.79 5 4 5 3.31 0 6-3.58 6-8 0-3.31-2.69-6-6-6a6 6 0 0 0-6 6c0 1.66.67 3.16 1.76 4.24L6 22" />
-      </svg>
-    ),
-  },
+  id: "pinterest",
+  name: "Pinterest",
+  desc: "Post pins and visual product content.",
+  glowColor: "rgba(230,0,35,0.45)",
+  gradient: "linear-gradient(135deg,#e60023,#ad081b)",
+  icon: (
+    <img
+      src={`${import.meta.env.BASE_URL}images/pinterest.png`}
+      alt="Pinterest"
+      style={{
+        width: 28,
+        height: 28,
+        objectFit: "contain",
+        display: "block",
+      }}
+    />
+  ),
+},
 ];
 
 export default function SocialConnectors({ theme, colors }) {
@@ -137,9 +146,59 @@ export default function SocialConnectors({ theme, colors }) {
         .connect-btn:hover { opacity: 0.88; transform: translateY(-1px); }
         .disconnect-btn:hover { background: rgba(239,68,68,0.1) !important; border-color: rgba(239,68,68,0.22) !important; color: #fca5a5 !important; }
         button:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+
+        .social-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 14px;
+        }
+
+        @media (max-width: 1280px) {
+          .social-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+          }
+        }
+
+        @media (max-width: 980px) {
+          .social-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+        }
+
+        @media (max-width: 620px) {
+          .social-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .social-header {
+            padding: 14px 16px !important;
+          }
+
+          .social-body {
+            padding: 16px !important;
+          }
+
+          .social-title {
+            font-size: 17px !important;
+          }
+
+          .social-card {
+            padding: 16px 14px 14px !important;
+          }
+
+          .social-top-row {
+            flex-wrap: wrap;
+            gap: 10px !important;
+          }
+
+          .social-connect-btn {
+            width: 100%;
+          }
+        }
       `}</style>
 
       <header
+        className="social-header"
         style={{
           display: "flex",
           alignItems: "center",
@@ -148,15 +207,18 @@ export default function SocialConnectors({ theme, colors }) {
           borderBottom: `1px solid ${colors.border}`,
           flexShrink: 0,
           background: colors.bg,
+          gap: 12,
         }}
       >
-        <div>
+        <div style={{ minWidth: 0 }}>
           <h1
+            className="social-title"
             style={{
               fontSize: 19,
               fontWeight: 700,
               color: colors.text,
               letterSpacing: "-0.01em",
+              margin: 0,
             }}
           >
             Social Connectors
@@ -164,7 +226,7 @@ export default function SocialConnectors({ theme, colors }) {
         </div>
       </header>
 
-      <div style={{ flex: 1, overflowY: "auto", padding: "18px 24px 24px" }}>
+      <div className="social-body" style={{ flex: 1, overflowY: "auto", padding: "18px 24px 24px" }}>
         <p
           style={{
             fontSize: 13,
@@ -177,13 +239,7 @@ export default function SocialConnectors({ theme, colors }) {
           Connect your social accounts to publish UGC ads, reels and posts directly from Ad it without downloading and re-uploading.
         </p>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-            gap: 14,
-          }}
-        >
+        <div className="social-grid">
           {PLATFORMS.map((platform) => {
             const isConnected = connected[platform.id];
             const isHovered = hovered === platform.id;
@@ -193,6 +249,7 @@ export default function SocialConnectors({ theme, colors }) {
                 key={platform.id}
                 onMouseEnter={() => setHovered(platform.id)}
                 onMouseLeave={() => setHovered(null)}
+                className="social-card"
                 style={{
                   background: colors.softPanel,
                   border: isHovered
@@ -212,14 +269,17 @@ export default function SocialConnectors({ theme, colors }) {
                   flexDirection: "column",
                   alignItems: "flex-start",
                   gap: 12,
+                  minWidth: 0,
                 }}
               >
                 <div
+                  className="social-top-row"
                   style={{
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
                     width: "100%",
+                    gap: 12,
                   }}
                 >
                   <div
@@ -250,6 +310,7 @@ export default function SocialConnectors({ theme, colors }) {
                         color: "#86efac",
                         fontSize: 10.5,
                         fontWeight: 700,
+                        whiteSpace: "nowrap",
                       }}
                     >
                       ● Connected
@@ -257,7 +318,7 @@ export default function SocialConnectors({ theme, colors }) {
                   )}
                 </div>
 
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <div
                     style={{
                       fontSize: 14,
@@ -281,7 +342,7 @@ export default function SocialConnectors({ theme, colors }) {
                 </div>
 
                 <button
-                  className={isConnected ? "disconnect-btn" : "connect-btn"}
+                  className={`${isConnected ? "disconnect-btn" : "connect-btn"} social-connect-btn`}
                   onClick={() => handleConnect(platform.id)}
                   style={{
                     width: "100%",

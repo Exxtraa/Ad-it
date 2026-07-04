@@ -256,9 +256,33 @@ export default function AiAdTemplate(props) {
             grid-template-columns: 1fr;
           }
         }
+
+        @media (max-width: 640px) {
+          .ai-template-header {
+            padding: 14px 16px !important;
+          }
+
+          .ai-template-body {
+            padding: 16px !important;
+          }
+
+          .ai-template-title {
+            font-size: 17px !important;
+          }
+
+          .ai-template-subtitle {
+            font-size: 12px !important;
+            line-height: 1.55 !important;
+          }
+
+          .ai-template-card {
+            padding: 10px !important;
+          }
+        }
       `}</style>
 
       <header
+        className="ai-template-header"
         style={{
           display: "flex",
           alignItems: "center",
@@ -268,8 +292,9 @@ export default function AiAdTemplate(props) {
           flexShrink: 0,
         }}
       >
-        <div>
+        <div style={{ minWidth: 0 }}>
           <h1
+            className="ai-template-title"
             style={{
               fontSize: 19,
               fontWeight: 700,
@@ -281,6 +306,7 @@ export default function AiAdTemplate(props) {
             AI Ad Templates
           </h1>
           <p
+            className="ai-template-subtitle"
             style={{
               margin: "6px 0 0",
               fontSize: 12.5,
@@ -292,7 +318,7 @@ export default function AiAdTemplate(props) {
         </div>
       </header>
 
-      <div style={{ flex: 1, overflowY: "auto", padding: "18px 24px 24px" }}>
+      <div className="ai-template-body" style={{ flex: 1, overflowY: "auto", padding: "18px 24px 24px" }}>
         <div className="templates-grid">
           {TEMPLATE_EXAMPLES.map((item) => {
             const activeIndex = activeSlides[item.id];
@@ -301,7 +327,7 @@ export default function AiAdTemplate(props) {
             return (
               <div
                 key={item.id}
-                className="template-card"
+                className="template-card ai-template-card"
                 style={{
                   background: colors.softPanel,
                   border: `1px solid ${colors.cardBorder}`,

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { api } from "../lib/api";
 
 function SparkleIcon() {
   return (
@@ -53,7 +54,7 @@ function CheckIcon() {
   );
 }
 
-function Spinner({ size = 18, colors }) {
+function Spinner({ size = 18 }) {
   const bars = 12;
   return (
     <div style={{ position: "relative", width: size, height: size, flexShrink: 0 }}>
@@ -96,17 +97,21 @@ function Skeleton({ w = "100%", h = 12, r = 6, colors }) {
   );
 }
 
-function StageMiniCard({ stage, colors }) {
+function StageMiniCard({ stage, colors, progress = 0 }) {
   const items = [
-    { key: "enhancing", label: "Enhancing prompt" },
-    { key: "hooks", label: "Adding TikTok hooks" },
-    { key: "generating", label: "Started generation" },
+    { key: "queued", label: "Queued" },
+    { key: "processing", label: "Generating video" },
+    { key: "completed", label: "Completed" },
   ];
 
-  const activeIndex = items.findIndex((i) => i.key === stage);
+  const activeIndex =
+    stage === "queued" ? 0 :
+    stage === "processing" ? 1 :
+    stage === "completed" ? 2 : -1;
 
   return (
     <div
+      className="stage-mini-card"
       style={{
         width: 240,
         background: colors.softPanel,
@@ -121,8 +126,8 @@ function StageMiniCard({ stage, colors }) {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
         {items.map((item, idx) => {
-          const done = activeIndex > idx || stage === "done";
-          const active = activeIndex === idx && stage !== "done";
+          const done = activeIndex > idx || stage === "completed";
+          const active = activeIndex === idx && stage !== "completed";
           return (
             <div
               key={item.key}
@@ -149,7 +154,7 @@ function StageMiniCard({ stage, colors }) {
                   flexShrink: 0,
                 }}
               >
-                {done ? <CheckIcon /> : active ? <Spinner size={10} colors={colors} /> : null}
+                {done ? <CheckIcon /> : active ? <Spinner size={10} /> : null}
               </div>
               <span
                 style={{
@@ -164,6 +169,22 @@ function StageMiniCard({ stage, colors }) {
           );
         })}
       </div>
+
+      {(stage === "queued" || stage === "processing") && (
+        <div style={{ marginTop: 10 }}>
+          <div style={{ fontSize: 11, color: colors.textMuted, marginBottom: 6 }}>Progress {progress}%</div>
+          <div style={{ height: 6, borderRadius: 999, background: colors.inputBg, overflow: "hidden" }}>
+            <div
+              style={{
+                width: `${Math.max(progress || 8, 8)}%`,
+                height: "100%",
+                background: "linear-gradient(90deg,#a78bfa,#7c3aed)",
+                transition: "width 0.35s ease",
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -179,6 +200,8 @@ function ComingSoon({ title, subtitle, colors }) {
         border: `1px solid ${colors.cardBorder}`,
         borderRadius: 14,
         background: colors.softPanel,
+        minHeight: 0,
+        padding: 16,
       }}
     >
       <div style={{ textAlign: "center", maxWidth: 360 }}>
@@ -220,9 +243,12 @@ function ComingSoon({ title, subtitle, colors }) {
   );
 }
 
-function VideoOutput({ state, stage, colors }) {
+function VideoOutput({ state, status, result, error, colors }) {
+  const videoUrl = result?.video_url || null;
+
   return (
     <div
+      className="video-output-card"
       style={{
         background: colors.softPanel,
         border: `1px solid ${colors.cardBorder}`,
@@ -232,12 +258,14 @@ function VideoOutput({ state, stage, colors }) {
       }}
     >
       <div
+        className="video-output-header"
         style={{
           padding: "10px 12px",
           borderBottom: `1px solid ${colors.border}`,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
+          gap: 8,
         }}
       >
         <span style={{ fontSize: 11.5, color: colors.textMuted, fontWeight: 500 }}>Generated video</span>
@@ -249,6 +277,7 @@ function VideoOutput({ state, stage, colors }) {
             color: colors.purpleText,
             fontSize: 10.5,
             fontWeight: 600,
+            whiteSpace: "nowrap",
           }}
         >
           GOOGLE MAX
@@ -258,6 +287,7 @@ function VideoOutput({ state, stage, colors }) {
       <div style={{ padding: 12 }}>
         {state === "idle" && (
           <div
+            className="video-stage-frame"
             style={{
               aspectRatio: "9 / 16",
               maxHeight: 520,
@@ -270,6 +300,8 @@ function VideoOutput({ state, stage, colors }) {
               justifyContent: "center",
               color: colors.textFaint,
               fontSize: 12,
+              textAlign: "center",
+              padding: 12,
             }}
           >
             9:16 video output will appear here
@@ -278,6 +310,7 @@ function VideoOutput({ state, stage, colors }) {
 
         {state === "loading" && (
           <div
+            className="video-stage-frame"
             style={{
               aspectRatio: "9 / 16",
               maxHeight: 520,
@@ -298,25 +331,43 @@ function VideoOutput({ state, stage, colors }) {
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, paddingBottom: 8 }}>
-              <Spinner size={20} colors={colors} />
+              <Spinner size={20} />
               <div style={{ textAlign: "center" }}>
                 <div style={{ fontSize: 12, color: colors.textMuted, marginBottom: 3 }}>
-                  {stage === "enhancing"
-                    ? "Enhancing prompt"
-                    : stage === "hooks"
-                    ? "Adding TikTok hooks"
-                    : "Started generation"}
+                  {status === "queued" ? "Queued for generation" : "Generating video"}
                 </div>
-                <div style={{ fontSize: 11, color: colors.purpleText, fontWeight: 600 }}>
-                  Google Max running · please wait
-                </div>
+                <div style={{ fontSize: 11, color: colors.purpleText, fontWeight: 600 }}>Google Max running · please wait</div>
               </div>
             </div>
           </div>
         )}
 
-        {state === "done" && (
+        {state === "error" && (
           <div
+            className="video-stage-frame"
+            style={{
+              aspectRatio: "9 / 16",
+              maxHeight: 520,
+              minHeight: 420,
+              borderRadius: 10,
+              border: `1px solid rgba(248,113,113,0.22)`,
+              background: "rgba(248,113,113,0.06)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#f87171",
+              fontSize: 12,
+              textAlign: "center",
+              padding: 12,
+            }}
+          >
+            {error || "Video generation failed"}
+          </div>
+        )}
+
+        {state === "done" && videoUrl && (
+          <div
+            className="video-stage-frame"
             style={{
               aspectRatio: "9 / 16",
               maxHeight: 520,
@@ -331,7 +382,7 @@ function VideoOutput({ state, stage, colors }) {
               controls
               playsInline
               style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-              src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+              src={videoUrl}
             />
           </div>
         )}
@@ -344,19 +395,35 @@ function PromptToUGCVideo({ colors }) {
   const [prompt, setPrompt] = useState("");
   const [submittedPrompt, setSubmittedPrompt] = useState("");
   const [state, setState] = useState("idle");
-  const [stage, setStage] = useState("enhancing");
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
 
-  const runGeneration = () => {
+  const runGeneration = async () => {
     if (!prompt.trim()) return;
+
     const finalPrompt = prompt.trim();
     setSubmittedPrompt(finalPrompt);
     setPrompt("");
     setState("loading");
-    setStage("enhancing");
+    setResult(null);
+    setError("");
 
-    setTimeout(() => setStage("hooks"), 1800);
-    setTimeout(() => setStage("generating"), 3600);
-    setTimeout(() => setState("done"), 6200);
+    try {
+      const data = await api.post("/api/video/generate", {
+        prompt: finalPrompt,
+        model_key: "seedance_fast",
+        duration_seconds: 4,
+        aspect_ratio: "16:9",
+        resolution: "480p",
+        generate_audio: false,
+      });
+
+      setResult(data.generation);
+      setState("done");
+    } catch (err) {
+      setError(err.message || "Video generation failed");
+      setState("error");
+    }
   };
 
   return (
@@ -371,6 +438,8 @@ function PromptToUGCVideo({ colors }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            minHeight: 0,
+            padding: 16,
           }}
         >
           <div style={{ textAlign: "center", maxWidth: 360 }}>
@@ -390,16 +459,15 @@ function PromptToUGCVideo({ colors }) {
             >
               <VideoIcon />
             </div>
-            <h3 style={{ fontSize: 15, color: colors.text, fontWeight: 700, marginBottom: 7 }}>
-              Prompt to UGC Video
-            </h3>
+            <h3 style={{ fontSize: 15, color: colors.text, fontWeight: 700, marginBottom: 7 }}>Prompt to UGC Video</h3>
             <p style={{ fontSize: 12.5, color: colors.textMuted, lineHeight: 1.6 }}>
-              Describe the video you want. We currently support only vertical 9:16 UGC output using Google Max.
+              Describe the video you want. This uses Seedance Fast on Cloudflare with 4s / 480p / 16:9 settings.
             </p>
           </div>
         </div>
       ) : (
         <div
+          className="video-results-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "240px 1fr",
@@ -409,7 +477,7 @@ function PromptToUGCVideo({ colors }) {
             overflow: "auto",
           }}
         >
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
             <div
               style={{
                 background: colors.softPanel,
@@ -429,22 +497,145 @@ function PromptToUGCVideo({ colors }) {
               >
                 Prompt
               </div>
-              <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: colors.textSoft }}>
+              <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: colors.textSoft, wordBreak: "break-word" }}>
                 {submittedPrompt}
               </p>
             </div>
 
-            {(state === "loading" || state === "done") && (
-              <StageMiniCard stage={state === "done" ? "done" : stage} colors={colors} />
-            )}
+            <div
+              className="stage-mini-card"
+              style={{
+                width: 240,
+                background: colors.softPanel,
+                border: `1px solid ${colors.cardBorder}`,
+                borderRadius: 12,
+                padding: "12px 12px",
+              }}
+            >
+              <div style={{ fontSize: 11, color: colors.textFaint, textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 10 }}>
+                Video pipeline
+              </div>
+              <div style={{ fontSize: 12, color: state === "done" ? colors.greenLine : state === "error" ? "#f87171" : colors.purpleText, fontWeight: 600 }}>
+                {state === "loading" ? "Generating with Seedance Fast..." : state === "done" ? "Generation completed" : error}
+              </div>
+            </div>
           </div>
 
-          <VideoOutput state={state} stage={stage} colors={colors} />
+          <div
+            className="video-output-card"
+            style={{
+              background: colors.softPanel,
+              border: `1px solid ${colors.cardBorder}`,
+              borderRadius: 12,
+              overflow: "hidden",
+              minWidth: 0,
+            }}
+          >
+            <div
+              className="video-output-header"
+              style={{
+                padding: "10px 12px",
+                borderBottom: `1px solid ${colors.border}`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 8,
+              }}
+            >
+              <span style={{ fontSize: 11.5, color: colors.textMuted, fontWeight: 500 }}>Generated video</span>
+              <span
+                style={{
+                  padding: "2px 7px",
+                  borderRadius: 6,
+                  background: colors.purpleSoft,
+                  color: colors.purpleText,
+                  fontSize: 10.5,
+                  fontWeight: 600,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                SEEDANCE FAST
+              </span>
+            </div>
+
+            <div style={{ padding: 12 }}>
+              {state === "loading" && (
+                <div
+                  className="video-stage-frame"
+                  style={{
+                    aspectRatio: "16 / 9",
+                    borderRadius: 10,
+                    border: `1px solid ${colors.border}`,
+                    background: colors.inputBg,
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    minHeight: 320,
+                    padding: 12,
+                  }}
+                >
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    <Skeleton h={180} r={10} colors={colors} />
+                    <Skeleton h={10} r={4} colors={colors} />
+                    <Skeleton h={10} r={4} w="78%" colors={colors} />
+                  </div>
+
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, paddingBottom: 8 }}>
+                    <Spinner size={20} />
+                    <div style={{ textAlign: "center" }}>
+                      <div style={{ fontSize: 12, color: colors.textMuted, marginBottom: 3 }}>Generating video</div>
+                      <div style={{ fontSize: 11, color: colors.purpleText, fontWeight: 600 }}>Cloudflare Seedance Fast · please wait</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {state === "error" && (
+                <div
+                  style={{
+                    minHeight: 320,
+                    borderRadius: 10,
+                    border: "1px solid rgba(248,113,113,0.18)",
+                    background: "rgba(248,113,113,0.05)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: 16,
+                    color: "#f87171",
+                    fontSize: 12.5,
+                    textAlign: "center",
+                  }}
+                >
+                  {error}
+                </div>
+              )}
+
+              {state === "done" && result?.video_url && (
+                <div
+                  className="video-stage-frame"
+                  style={{
+                    aspectRatio: "16 / 9",
+                    borderRadius: 10,
+                    overflow: "hidden",
+                    border: `1px solid ${colors.border}`,
+                    background: colors.panel,
+                  }}
+                >
+                  <video
+                    controls
+                    playsInline
+                    src={result.video_url}
+                    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
-      {/* Input bar */}
       <div
+        className="video-input-bar"
         style={{
           background: colors.inputBg,
           border: `1px solid ${colors.border}`,
@@ -466,9 +657,10 @@ function PromptToUGCVideo({ colors }) {
             }
           }}
           rows={2}
-          placeholder="Describe the UGC video you want… e.g. 'A creator holding a skincare bottle, fast hook in first 2 seconds, clean bathroom background'"
+          placeholder="Describe the video you want… e.g. cinematic creator shot, slow camera movement, skincare bottle in hand, clean bright bathroom"
           style={{
             flex: 1,
+            minWidth: 0,
             background: "transparent",
             border: "none",
             outline: "none",
@@ -481,7 +673,7 @@ function PromptToUGCVideo({ colors }) {
           }}
         />
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+        <div className="video-input-actions" style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
           <div
             style={{
               display: "flex",
@@ -498,20 +690,20 @@ function PromptToUGCVideo({ colors }) {
             }}
           >
             <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#a78bfa", flexShrink: 0 }} />
-            Google Max
+            Seedance Fast
           </div>
 
           <button
             onClick={runGeneration}
-            disabled={!prompt.trim()}
+            disabled={!prompt.trim() || state === "loading"}
             style={{
               width: 32,
               height: 32,
               borderRadius: 8,
               border: "none",
-              background: prompt.trim() ? "linear-gradient(135deg,#a78bfa,#7c3aed)" : colors.softPanel,
-              color: prompt.trim() ? "#fff" : colors.textFaint,
-              cursor: prompt.trim() ? "pointer" : "not-allowed",
+              background: prompt.trim() && state !== "loading" ? "linear-gradient(135deg,#a78bfa,#7c3aed)" : colors.softPanel,
+              color: prompt.trim() && state !== "loading" ? "#fff" : colors.textFaint,
+              cursor: prompt.trim() && state !== "loading" ? "pointer" : "not-allowed",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -533,8 +725,7 @@ const MODES = [
   { id: "image", label: "Image to UGC Video", icon: ImageIcon },
 ];
 
-// ── MAIN EXPORT — now accepts { theme, colors } from Dashboard ──
-export default function VideoSpace({ theme, colors }) {
+export default function VideoSpace({ colors }) {
   const [mode, setMode] = useState("prompt");
 
   return (
@@ -563,25 +754,125 @@ export default function VideoSpace({ theme, colors }) {
         button:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-thumb { background: ${colors.border}; border-radius: 999px; }
+
+        .video-space-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 14px 24px;
+          border-bottom: 1px solid ${colors.border};
+          flex-shrink: 0;
+          background: ${colors.bg};
+          gap: 12px;
+        }
+
+        .video-space-tabs {
+          display: flex;
+          gap: 6px;
+          flex-wrap: wrap;
+          justify-content: flex-end;
+        }
+
+        .video-space-body {
+          flex: 1;
+          padding: 16px 24px 20px;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
+        }
+
+        .video-results-grid {
+          display: grid;
+          grid-template-columns: 240px 1fr;
+          gap: 12px;
+        }
+
+        @media (max-width: 980px) {
+          .video-space-header {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 14px 16px;
+          }
+
+          .video-space-tabs {
+            width: 100%;
+            justify-content: flex-start;
+          }
+
+          .video-space-body {
+            padding: 14px 16px 18px;
+          }
+
+          .video-results-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .stage-mini-card {
+            width: 100% !important;
+          }
+        }
+
+        @media (max-width: 620px) {
+          .video-space-title {
+            font-size: 17px !important;
+          }
+
+          .video-space-tabs button {
+            width: 100%;
+            justify-content: center;
+          }
+
+          .video-input-bar {
+            flex-wrap: wrap;
+            align-items: stretch !important;
+          }
+
+          .video-input-bar textarea {
+            width: 100%;
+            min-width: 100%;
+            min-height: 72px;
+          }
+
+          .video-input-actions {
+            width: 100%;
+            justify-content: space-between;
+          }
+
+          .video-output-header {
+            flex-wrap: wrap;
+          }
+
+          .video-stage-frame {
+            min-height: 340px !important;
+            max-height: none !important;
+          }
+        }
+
+        @media (max-width: 420px) {
+          .video-input-actions {
+            flex-direction: column;
+            align-items: stretch !important;
+          }
+
+          .video-input-actions > div,
+          .video-input-actions > button {
+            width: 100%;
+            justify-content: center;
+          }
+
+          .video-stage-frame {
+            min-height: 280px !important;
+          }
+        }
       `}</style>
 
-      {/* ── Header ── */}
-      <header
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "14px 24px",
-          borderBottom: `1px solid ${colors.border}`,
-          flexShrink: 0,
-          background: colors.bg,
-        }}
-      >
-        <h1 style={{ fontSize: 19, fontWeight: 700, color: colors.text, letterSpacing: "-0.01em" }}>
+      <header className="video-space-header">
+        <h1 className="video-space-title" style={{ fontSize: 19, fontWeight: 700, color: colors.text, letterSpacing: "-0.01em" }}>
           Video Space
         </h1>
 
-        <div style={{ display: "flex", gap: 6 }}>
+        <div className="video-space-tabs">
           {MODES.map((m) => {
             const Icon = m.icon;
             const isActive = mode === m.id;
@@ -603,18 +894,6 @@ export default function VideoSpace({ theme, colors }) {
                   fontWeight: isActive ? 600 : 400,
                   transition: "all 0.15s",
                 }}
-                onMouseEnter={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.background = colors.hover;
-                    e.currentTarget.style.borderColor = colors.cardBorder;
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.background = colors.softPanel;
-                    e.currentTarget.style.borderColor = colors.border;
-                  }
-                }}
               >
                 <Icon />
                 {m.label}
@@ -624,8 +903,7 @@ export default function VideoSpace({ theme, colors }) {
         </div>
       </header>
 
-      {/* ── Body ── */}
-      <div style={{ flex: 1, padding: "16px 24px 20px", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+      <div className="video-space-body">
         {mode === "prompt" ? (
           <PromptToUGCVideo colors={colors} />
         ) : mode === "url" ? (

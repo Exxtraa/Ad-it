@@ -184,6 +184,43 @@ function SunMoonIcon({ theme }) {
   );
 }
 
+function MenuIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <line x1="3" y1="6" x2="21" y2="6" />
+      <line x1="3" y1="12" x2="21" y2="12" />
+      <line x1="3" y1="18" x2="21" y2="18" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  );
+}
+
 function Avatar({ letter, img, color, size = 26, colors }) {
   const palette = [
     "#a78bfa",
@@ -240,6 +277,8 @@ function DashboardInner() {
   const [activePath, setActivePath] = useState("dashboard");
   const { theme, toggleTheme, colors } = useTheme();
   const [showTaskPage, setShowTaskPage] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     if (!loading && !isAuthenticated) {
@@ -247,9 +286,43 @@ function DashboardInner() {
     }
   }, [loading, isAuthenticated]);
 
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 900px)");
+    const updateMobile = () => setIsMobile(media.matches);
+    updateMobile();
+
+    if (media.addEventListener) {
+      media.addEventListener("change", updateMobile);
+    } else {
+      media.addListener(updateMobile);
+    }
+
+    return () => {
+      if (media.removeEventListener) {
+        media.removeEventListener("change", updateMobile);
+      } else {
+        media.removeListener(updateMobile);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isMobile) {
+      setIsMobileNavOpen(false);
+    }
+  }, [isMobile]);
+
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     window.location.replace("/");
+  };
+
+  const handleNavClick = (path) => {
+    setActivePath(path);
+    setShowTaskPage(false);
+    if (isMobile) {
+      setIsMobileNavOpen(false);
+    }
   };
 
   if (loading) {
@@ -291,16 +364,65 @@ function DashboardInner() {
         color: colors.textSoft,
         fontSize: 13,
         transition: "all 0.2s ease",
+        position: "relative",
       }}
     >
       <style>{`
         * { box-sizing: border-box; }
-        body { margin: 0; }
+        html, body { margin: 0; max-width: 100%; overflow-x: hidden; }
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-thumb { background: ${colors.scrollbar}; border-radius: 999px; }
+
+        @media (max-width: 900px) {
+          .dashboard-sidebar {
+            position: fixed !important;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 50;
+            width: min(86vw, 320px) !important;
+            transform: translateX(-100%);
+            transition: transform 0.22s ease;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+          }
+
+          .dashboard-sidebar.open {
+            transform: translateX(0);
+          }
+
+          .dashboard-main {
+            width: 100%;
+            min-width: 0;
+          }
+
+          .dashboard-mobile-header {
+            display: flex !important;
+          }
+        }
+
+        @media (min-width: 901px) {
+          .dashboard-mobile-header,
+          .dashboard-sidebar-overlay {
+            display: none !important;
+          }
+        }
       `}</style>
 
+      {isMobile && isMobileNavOpen && (
+        <div
+          className="dashboard-sidebar-overlay"
+          onClick={() => setIsMobileNavOpen(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.45)",
+            zIndex: 40,
+          }}
+        />
+      )}
+
       <aside
+        className={`dashboard-sidebar ${isMobileNavOpen ? "open" : ""}`}
         style={{
           width: 220,
           flexShrink: 0,
@@ -348,32 +470,57 @@ function DashboardInner() {
             <span style={{ whiteSpace: "nowrap" }}>Ad it</span>
           </div>
 
-          <button
-            onClick={toggleTheme}
-            title={
-              theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
-            }
-            aria-label={
-              theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
-            }
-            style={{
-              width: 38,
-              height: 38,
-              minWidth: 38,
-              borderRadius: 12,
-              border: `1px solid ${colors.border}`,
-              background: colors.panel,
-              color: colors.text,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-              transition: "all 0.18s ease",
-              flexShrink: 0,
-            }}
-          >
-            <SunMoonIcon theme={theme} />
-          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <button
+              onClick={toggleTheme}
+              title={
+                theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+              }
+              aria-label={
+                theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+              }
+              style={{
+                width: 38,
+                height: 38,
+                minWidth: 38,
+                borderRadius: 12,
+                border: `1px solid ${colors.border}`,
+                background: colors.panel,
+                color: colors.text,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                transition: "all 0.18s ease",
+                flexShrink: 0,
+              }}
+            >
+              <SunMoonIcon theme={theme} />
+            </button>
+
+            {isMobile && (
+              <button
+                onClick={() => setIsMobileNavOpen(false)}
+                aria-label="Close menu"
+                style={{
+                  width: 38,
+                  height: 38,
+                  minWidth: 38,
+                  borderRadius: 12,
+                  border: `1px solid ${colors.border}`,
+                  background: colors.panel,
+                  color: colors.text,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                  flexShrink: 0,
+                }}
+              >
+                <CloseIcon />
+              </button>
+            )}
+          </div>
         </div>
 
         <nav style={{ padding: "4px 8px", flex: 1 }}>
@@ -384,7 +531,7 @@ function DashboardInner() {
             return (
               <button
                 key={item.path}
-                onClick={() => setActivePath(item.path)}
+                onClick={() => handleNavClick(item.path)}
                 style={{
                   width: "100%",
                   display: "flex",
@@ -428,7 +575,7 @@ function DashboardInner() {
             return (
               <button
                 key={link.path}
-                onClick={() => setActivePath(link.path)}
+                onClick={() => handleNavClick(link.path)}
                 style={{
                   width: "100%",
                   display: "flex",
@@ -574,30 +721,124 @@ function DashboardInner() {
       </aside>
 
       <main
+        className="dashboard-main"
         style={{
           flex: 1,
           overflowY: "auto",
+          overflowX: "hidden",
           background: colors.bg,
           display: "flex",
           flexDirection: "column",
           minWidth: 0,
         }}
       >
-        {activePath === "dashboard" && !showTaskPage && (
-  <Home
-    activeTab={activeTab}
-    setActiveTab={setActiveTab}
-    colors={colors}
-    onBrowseTasks={() => setShowTaskPage(true)}
-  />
-)}
+        <div
+          className="dashboard-mobile-header"
+          style={{
+            display: "none",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            padding: "12px 14px",
+            borderBottom: `1px solid ${colors.border}`,
+            background: colors.bg,
+            position: "sticky",
+            top: 0,
+            zIndex: 20,
+          }}
+        >
+          <button
+            onClick={() => setIsMobileNavOpen(true)}
+            aria-label="Open menu"
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 12,
+              border: `1px solid ${colors.border}`,
+              background: colors.panel,
+              color: colors.text,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              flexShrink: 0,
+            }}
+          >
+            <MenuIcon />
+          </button>
 
-{activePath === "dashboard" && showTaskPage && (
-  <Task
-    colors={colors}
-    onBack={() => setShowTaskPage(false)}
-  />
-)}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              minWidth: 0,
+              flex: 1,
+              justifyContent: "center",
+            }}
+          >
+            <img
+              src="/images/logo.png"
+              alt="Ad-it Logo"
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: 8,
+                objectFit: "contain",
+                flexShrink: 0,
+              }}
+            />
+            <span
+              style={{
+                fontSize: 15,
+                fontWeight: 800,
+                color: colors.text,
+                whiteSpace: "nowrap",
+              }}
+            >
+              Ad it
+            </span>
+          </div>
+
+          <button
+            onClick={toggleTheme}
+            title={
+              theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+            }
+            aria-label={
+              theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+            }
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 12,
+              border: `1px solid ${colors.border}`,
+              background: colors.panel,
+              color: colors.text,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              flexShrink: 0,
+            }}
+          >
+            <SunMoonIcon theme={theme} />
+          </button>
+        </div>
+
+        {activePath === "dashboard" && !showTaskPage && (
+          <Home
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            colors={colors}
+            onBrowseTasks={() => setShowTaskPage(true)}
+          />
+        )}
+
+        {activePath === "dashboard" && showTaskPage && (
+          <Task colors={colors} onBack={() => setShowTaskPage(false)} />
+        )}
+
         {activePath === "image-space" && (
           <ImageSpace theme={theme} colors={colors} />
         )}
